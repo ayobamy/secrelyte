@@ -127,7 +127,7 @@ export function ProductPreview() {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-[11.5rem_minmax(0,1fr)] lg:grid-cols-[12.5rem_minmax(0,1fr)_23rem]">
+      <div className="grid grid-cols-1 md:grid-cols-[11.5rem_minmax(0,1fr)] lg:grid-cols-[12.5rem_minmax(0,1fr)_24rem]">
         {/* Sidebar */}
         <div className="hidden border-r border-line bg-inset px-3 py-4 md:block">
           <p className="px-2 text-[12px] font-medium text-faint">Products</p>
@@ -151,7 +151,7 @@ export function ProductPreview() {
         </div>
 
         {/* The open product */}
-        <div className="min-w-0 px-4 pt-5 pb-6 sm:px-6 lg:pr-14">
+        <div className="min-w-0 px-4 pt-5 pb-6 sm:px-6 lg:pr-20">
           <div className="flex items-center gap-2.5">
             <ProductTile name="Stripe" active />
             <p className="text-[15px] font-semibold tracking-[-0.01em] text-ink">Stripe</p>
@@ -239,7 +239,7 @@ export function ProductPreview() {
         </div>
 
         {/* What our server stores for the same secret */}
-        <div className="seam min-w-0 bg-inset px-4 pt-8 pb-6 sm:px-6 md:col-span-2 lg:col-span-1 lg:pt-5 lg:pl-12">
+        <div className="seam min-w-0 bg-inset px-4 pt-10 pb-6 sm:px-6 md:col-span-2 lg:col-span-1 lg:pt-5 lg:pl-20">
           <span className="seam-chip">
             <span className="sr-only">Crossing to the server: </span>
             ciphertext

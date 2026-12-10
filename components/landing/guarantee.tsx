@@ -12,8 +12,9 @@ const CIPHER = [
 
 /**
  * The guarantee as one picture. The lit side, a step up in surface, holds every step that
- * touches plaintext, from the password to the cipher. The amber chip on the seam is the only
- * thing that crosses. The dark side says what the server holds and what it can do with it.
+ * touches plaintext, from the password to the cipher. The amber seam between the columns is the
+ * section's one accent: the boundary only ciphertext and wrapped keys cross. The dark side says
+ * what the server holds and what it can do with it.
  */
 export function Guarantee() {
   const browser = GUARANTEE.steps.filter((step) => step.zone === 'browser');
@@ -54,13 +55,9 @@ export function Guarantee() {
               </li>
             ))}
           </ol>
-          <span className="seam-chip">
-            <span className="sr-only">Crossing to the server: </span>
-            ciphertext
-          </span>
         </div>
 
-        <div className="flex flex-col border-t border-line-strong bg-inset px-5 pt-10 pb-7 sm:px-8 lg:border-t-0 lg:border-l lg:pt-8 lg:pl-16">
+        <div className="seam flex flex-col bg-inset px-5 pt-8 pb-7 sm:px-8 lg:pt-8 lg:pl-12">
           <p className="flex items-center justify-between gap-3">
             <span className="text-[13px] font-medium text-ink">{GUARANTEE.dark}</span>
             <span className="font-mono text-[12px] text-faint">no key</span>

@@ -34,7 +34,7 @@ export function SectionHeading({
     <div data-reveal className={className}>
       <h2 id={id} className={`${scale} font-semibold text-balance text-ink`}>
         <span>{title}</span>{' '}
-        <span className="text-faint sm:block">
+        <span className="text-muted sm:block">
           {continuation}
           {status ? (
             <StatusTag status={status} className="ml-3 -translate-y-1.5 align-middle" />

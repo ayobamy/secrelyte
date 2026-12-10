@@ -158,8 +158,8 @@ function LandingHeader() {
           </Link>
         </nav>
       </div>
-      <nav aria-label="Sections" className="border-t border-line md:hidden">
-        <ul className="wrap flex h-10 items-center justify-between text-[13px]">
+      <nav aria-label="Sections" className="md:hidden">
+        <ul className="wrap flex h-10 items-start justify-between text-[13px]">
           {MARKETING_SECTIONS.map((item) => (
             <li key={item.href}>
               <Link prefetch href={item.href} className={`${sectionLink} -mx-2.5 block`}>

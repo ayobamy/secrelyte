@@ -67,7 +67,7 @@ export function ClaudeSection() {
       >
         <div className="min-w-0 space-y-5 px-5 py-7 sm:px-8 sm:py-8">
           <div className="flex justify-end">
-            <p className="max-w-sm rounded-[var(--radius)] rounded-br-[4px] bg-raised px-4 py-2.5 text-sm leading-6 text-ink ring-1 ring-line">
+            <p className="w-full rounded-[var(--radius)] rounded-br-[4px] sm:w-auto sm:max-w-sm bg-raised px-4 py-2.5 text-sm leading-6 text-ink ring-1 ring-line">
               {CLAUDE.request}
             </p>
           </div>

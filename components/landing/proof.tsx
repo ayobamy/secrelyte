@@ -2,9 +2,25 @@ import { EVIDENCE, LIMITS } from '@/lib/brand/landing-content';
 import { SectionHeading } from '@/components/landing/section-heading';
 import { StatusTag } from '@/components/landing/status-tag';
 
+function Check() {
+  return (
+    <svg aria-hidden width="18" height="18" viewBox="0 0 18 18" fill="none">
+      <circle cx="9" cy="9" r="8.25" stroke="currentColor" strokeOpacity="0.35" strokeWidth="1.5" />
+      <path
+        d="M5.5 9.25 7.75 11.5 12.5 6.5"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 /**
- * Proof, then limits, in one section. The four checks behind the guarantee sit in one framed
- * row; every limit from the threat model follows as a compact two-column list.
+ * Proof, then limits, in one section, each with the shared heading. The four checks behind the
+ * guarantee sit in one framed row under a single Live label, since every one of them runs in CI
+ * or ships today. Every limit from the threat model follows as a two-column list.
  */
 export function Proof() {
   return (
@@ -13,6 +29,7 @@ export function Proof() {
         id="evidence-title"
         title={EVIDENCE.title}
         continuation={EVIDENCE.continuation}
+        status="live"
       />
 
       <ul
@@ -20,29 +37,23 @@ export function Proof() {
         className="frame hairline-grid mt-14 grid grid-cols-1 gap-px overflow-hidden sm:grid-cols-2 lg:grid-cols-4"
       >
         {EVIDENCE.cards.map((card) => (
-          <li key={card.tag} className="bg-paper px-5 py-6 sm:px-6">
-            <p className="flex items-center justify-between gap-2">
-              <span className="truncate font-mono text-[12px] text-faint">{card.tag}</span>
-              {/* Each check runs in CI or ships today, so it carries the same label as a feature. */}
-              <StatusTag status="live" className="shrink-0" />
-            </p>
-            <h3 className="mt-6 text-[1rem] leading-6 font-semibold tracking-[-0.01em] text-balance text-ink">
+          <li key={card.title} className="bg-paper px-5 py-7 sm:px-6">
+            <span className="text-sealed-ink">
+              <Check />
+            </span>
+            <h3 className="mt-5 text-[1rem] leading-6 font-semibold tracking-[-0.01em] text-balance text-ink">
               {card.title}
             </h3>
-            <p className="mt-1.5 text-sm leading-6 text-muted">{card.body}</p>
+            <p className="mt-2 text-[0.9375rem] leading-6 text-muted">{card.body}</p>
           </li>
         ))}
       </ul>
 
-      <div id="limits" className="mt-24 grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
-        <div data-reveal className="lg:col-span-4">
-          <h3 className="max-w-[22rem] text-[1.5rem] leading-[1.2] font-semibold tracking-[-0.025em] text-balance text-ink">
-            {LIMITS.title} <span className="text-faint">{LIMITS.continuation}</span>
-          </h3>
-        </div>
+      <div id="limits" className="mt-28 lg:mt-36">
+        <SectionHeading id="limits-title" title={LIMITS.title} continuation={LIMITS.continuation} />
         <ol
           data-reveal
-          className="grid grid-cols-1 gap-x-12 border-t border-line sm:grid-cols-2 lg:col-span-8"
+          className="mt-12 grid grid-cols-1 gap-x-12 border-t border-line sm:grid-cols-2"
         >
           {LIMITS.items.map((item) => (
             <li key={item.n} className="flex gap-4 border-b border-line py-5">
@@ -50,13 +61,13 @@ export function Proof() {
                 {item.n}
               </span>
               <div className="min-w-0">
-                <p className="text-sm leading-6 font-medium text-ink">
+                <p className="text-[0.9375rem] leading-6 font-medium text-ink">
                   {item.title}
                   {item.status ? (
                     <StatusTag status={item.status} className="ml-2 -translate-y-px" />
                   ) : null}
                 </p>
-                <p className="mt-1 text-sm leading-6 text-muted">{item.body}</p>
+                <p className="mt-1 text-[0.9375rem] leading-6 text-muted">{item.body}</p>
               </div>
             </li>
           ))}

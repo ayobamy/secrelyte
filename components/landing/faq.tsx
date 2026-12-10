@@ -9,16 +9,12 @@ import { SectionHeading } from '@/components/landing/section-heading';
 export function Faq() {
   return (
     <section id="faq" aria-labelledby="faq-title" className="wrap section">
-      <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
-        <div className="lg:col-span-5">
-          <SectionHeading
-            id="faq-title"
-            title={FAQ.title}
-            continuation={FAQ.continuation}
-            className="lg:sticky lg:top-28"
-          />
-        </div>
-        <ol data-reveal className="border-t border-line lg:col-span-7">
+      <div>
+        <SectionHeading id="faq-title" title={FAQ.title} continuation={FAQ.continuation} />
+        <ol
+          data-reveal
+          className="mt-12 grid grid-cols-1 items-start gap-x-12 border-t border-line lg:grid-cols-2"
+        >
           {FAQ.items.map((item, i) => (
             <li key={item.q} className="border-b border-line">
               <details className="faq-item">
@@ -37,7 +33,7 @@ export function Faq() {
                   </span>
                 </summary>
                 <div className="faq-body pb-5 pl-11 sm:pr-12">
-                  <p className="max-w-2xl text-sm leading-6 text-muted">{item.a}</p>
+                  <p className="max-w-2xl text-[0.9375rem] leading-6 text-muted">{item.a}</p>
                 </div>
               </details>
             </li>
@@ -54,7 +50,7 @@ export function Faq() {
             id="closing-title"
             className="max-w-[44rem] text-[2.5rem] leading-[1.05] font-semibold tracking-[-0.04em] text-balance text-ink sm:text-[3.5rem]"
           >
-            {CLOSING.title} <span className="text-faint">{CLOSING.continuation}</span>
+            {CLOSING.title} <span className="text-muted">{CLOSING.continuation}</span>
           </h2>
           <p className="mt-5 max-w-[34rem] text-[1rem] leading-7 text-muted">{CLOSING.lead}</p>
         </div>

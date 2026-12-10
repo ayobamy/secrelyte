@@ -161,24 +161,20 @@ export const EVIDENCE = {
   continuation: 'Four checks, in CI or on every page.',
   cards: [
     {
-      tag: 'End to end',
       title: 'A real browser looks for the plaintext.',
-      body: 'CI runs signup, store and reveal, then checks the outgoing requests for the secret.',
+      body: 'CI runs signup, store and reveal end to end, then checks the outgoing requests for the secret.',
     },
     {
-      tag: 'Postgres',
-      title: 'Row-level security, forced on every table.',
+      title: 'Row-level security, forced on every Postgres table.',
       body: 'Tested in CI as a real second user, not with the service key.',
     },
     {
-      tag: 'Crypto module',
-      title: '100% branch coverage.',
+      title: '100% branch coverage on the crypto module.',
       body: 'Its outputs are pinned by frozen test vectors.',
     },
     {
-      tag: 'Content-Security-Policy',
       title: 'No third-party scripts on vault pages.',
-      body: 'A strict policy decides what may run where secrets are decrypted.',
+      body: 'A strict Content-Security-Policy decides what may run where secrets are decrypted.',
     },
   ],
 } as const;
@@ -230,7 +226,7 @@ export const LIMITS = {
 
 export const FAQ = {
   title: 'Questions, answered plainly.',
-  continuation: 'In plain words.',
+  continuation: 'Each answer comes from the security docs.',
   items: [
     {
       q: 'Can Secrelyte read my secrets?',

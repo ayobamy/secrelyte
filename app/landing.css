@@ -115,9 +115,9 @@ html:has(.landing) .grain {
 }
 
 .landing .tag-next {
-  border-color: color-mix(in srgb, var(--l-text-3) 80%, transparent);
+  border-color: var(--l-text-2);
   background: transparent;
-  color: var(--l-text-2);
+  color: var(--l-text);
 }
 
 /* ---------- Hero product frame ---------- */
@@ -154,7 +154,8 @@ html:has(.landing) .grain {
 
 /*
  * The seam between this browser and our server: the hero's one amber accent. Vertical on
- * wide screens, horizontal when the columns stack. The guarantee frame reuses it.
+ * wide screens, horizontal when the columns stack. The guarantee frame reuses the line as its
+ * own accent, without the chip.
  */
 .seam {
   position: relative;
@@ -192,24 +193,6 @@ html:has(.landing) .grain {
   .seam-chip {
     top: 50%;
     left: 0;
-  }
-}
-
-/* In the guarantee frame the chip sits on the seam's far side: bottom edge, then right edge. */
-#guarantee .seam-chip {
-  top: auto;
-  bottom: 0;
-  left: 50%;
-  transform: translate(-50%, 50%);
-}
-
-@media (min-width: 1024px) {
-  #guarantee .seam-chip {
-    top: 50%;
-    right: 0;
-    bottom: auto;
-    left: auto;
-    transform: translate(50%, -50%);
   }
 }
 
