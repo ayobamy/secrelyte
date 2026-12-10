@@ -23,12 +23,12 @@ function gte(a, b) {
   return a.patch >= b.patch;
 }
 
-const floor = { major: 15, minor: 2, patch: 3 };
+const floor = { major: 16, minor: 4, patch: 5 };
 const installed = parse(nextPkg.version);
 
 if (!gte(installed, floor)) {
-  console.error(`FAIL: next@${nextPkg.version} is below the CVE-2025-29927 floor 15.2.3`);
+  console.error(`FAIL: next@${nextPkg.version} is below the advisory floor 16.4.5`);
   process.exit(1);
 }
 
-console.log(`OK: next@${nextPkg.version} (declared ${declared}) >= 15.2.3`);
+console.log(`OK: next@${nextPkg.version} (declared ${declared}) >= 16.4.5`);
