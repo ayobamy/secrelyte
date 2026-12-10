@@ -22,7 +22,7 @@ export function Faq() {
                   <span className="w-7 shrink-0 font-mono text-xs text-muted">
                     {String(i + 1).padStart(2, '0')}.
                   </span>
-                  <span className="flex-1 text-base font-medium tracking-[-0.01em] text-ink">
+                  <span className="flex-1 text-[1rem] font-medium tracking-[-0.01em] text-ink">
                     {item.q}
                   </span>
                   <span

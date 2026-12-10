@@ -189,7 +189,7 @@ export function ProductPreview() {
           </ul>
         </div>
 
-        <div className="seam min-w-0 bg-base px-4 pt-7 pb-6 sm:px-6 lg:pt-5 lg:pl-10">
+        <div className="seam min-w-0 bg-base px-4 pt-7 pb-6 sm:px-6 lg:pt-5 lg:pl-16">
           <span className="seam-chip">
             <span className="sr-only">Crossing to the server: </span>
             ciphertext

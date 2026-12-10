@@ -87,4 +87,14 @@ describe('brand voice eval', () => {
     );
     expect(hits).toEqual([]);
   });
+
+  // globals.css defines a colour named base, so Tailwind reads text-base as that near-white
+  // colour, not as 16px type. It once painted the header wordmark white on white.
+  it('never uses text-base, which is the base colour here and not a font size', () => {
+    expect(readFileSync('app/globals.css', 'utf8')).toContain('--color-base');
+    const hits = [...tsxUnder('app'), ...tsxUnder('components')].filter((file) =>
+      /(?<![\w-])text-base(?![\w-])/.test(readFileSync(file, 'utf8')),
+    );
+    expect(hits).toEqual([]);
+  });
 });

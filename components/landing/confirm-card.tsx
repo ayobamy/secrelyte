@@ -57,7 +57,7 @@ export function ConfirmCard() {
           <StatusTag status="next" />
         </p>
       </div>
-      <p className="mt-1.5 text-base font-semibold tracking-[-0.01em] text-ink">Share 2 keys</p>
+      <p className="mt-1.5 text-[1rem] font-semibold tracking-[-0.01em] text-ink">Share 2 keys</p>
       <dl className="mt-3 divide-y divide-line border-y border-line">
         {rows.map(([label, value]) => (
           <div

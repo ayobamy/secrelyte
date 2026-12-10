@@ -130,7 +130,7 @@ export function SiteHeader({
   const brand = (
     <>
       <Mark size={22} />
-      <span className="text-base font-semibold tracking-tight">Secrelyte</span>
+      <span className="text-[1rem] font-semibold tracking-tight">Secrelyte</span>
     </>
   );
   if (variant === 'marketing' && !solid) {

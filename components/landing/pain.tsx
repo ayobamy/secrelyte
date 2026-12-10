@@ -10,7 +10,7 @@ function Column({ card, children }: { card: (typeof PAIN.cards)[number]; childre
       <p className="font-mono text-xs text-muted">
         {card.n} <span aria-hidden>·</span> {card.tag}
       </p>
-      <h3 className="mt-3 text-base font-semibold tracking-[-0.01em] text-ink">{card.title}</h3>
+      <h3 className="mt-3 text-[1rem] font-semibold tracking-[-0.01em] text-ink">{card.title}</h3>
       <p className="mt-1.5 text-sm leading-6 text-muted">{card.body}</p>
       <div className="mt-6 flex flex-1 flex-col justify-end">{children}</div>
     </article>

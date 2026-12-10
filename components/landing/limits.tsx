@@ -13,7 +13,7 @@ export function Limits() {
             <p className="flex h-6 items-center gap-3 font-mono text-xs text-muted">
               {item.n}.{item.status ? <StatusTag status={item.status} /> : null}
             </p>
-            <h3 className="mt-2 text-base font-semibold tracking-[-0.01em] text-balance text-ink">
+            <h3 className="mt-2 text-[1rem] font-semibold tracking-[-0.01em] text-balance text-ink">
               {item.title}
             </h3>
             <p className="mt-1.5 text-sm leading-6 text-muted">{item.body}</p>

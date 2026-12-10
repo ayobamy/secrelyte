@@ -28,7 +28,7 @@ export function SiteFooter() {
         <div className="lg:col-span-7">
           <p className="flex items-center gap-2 text-ink">
             <Mark size={20} title="" />
-            <span className="text-base font-semibold tracking-tight">Secrelyte</span>
+            <span className="text-[1rem] font-semibold tracking-tight">Secrelyte</span>
           </p>
           <p className="mt-4 max-w-md text-sm leading-6 text-muted">
             We cannot read your secrets. If you lose the password and the recovery kit, the data is

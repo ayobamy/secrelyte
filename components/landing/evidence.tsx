@@ -1,5 +1,6 @@
 import { EVIDENCE } from '@/lib/brand/landing-content';
 import { SectionHeading } from '@/components/landing/section-heading';
+import { StatusTag } from '@/components/landing/status-tag';
 
 /** Four checks behind the guarantee, as one clean list with hairline columns. */
 export function Evidence() {
@@ -18,8 +19,10 @@ export function Evidence() {
                 ✓
               </span>
               {card.tag}
+              {/* Each check runs in CI or ships today, so it carries the same label as a feature. */}
+              <StatusTag status="live" className="ml-auto" />
             </p>
-            <h3 className="mt-3 text-base font-semibold tracking-[-0.01em] text-balance text-ink">
+            <h3 className="mt-3 text-[1rem] font-semibold tracking-[-0.01em] text-balance text-ink">
               {card.title}
             </h3>
             <p className="mt-1.5 text-sm leading-6 text-muted">{card.body}</p>

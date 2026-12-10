@@ -13,7 +13,7 @@ export function Closing() {
             continuation={CLOSING.continuation}
             size="display"
           />
-          <p data-reveal className="mt-6 max-w-[38rem] text-base leading-7 text-muted">
+          <p data-reveal className="mt-6 max-w-[38rem] text-[1rem] leading-7 text-muted">
             {CLOSING.lead}
           </p>
         </div>

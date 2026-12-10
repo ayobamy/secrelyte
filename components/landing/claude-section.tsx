@@ -2,6 +2,9 @@ import { CLAUDE } from '@/lib/brand/landing-content';
 import { ConfirmCard } from '@/components/landing/confirm-card';
 import { SectionHeading } from '@/components/landing/section-heading';
 
+/** A key inside the object: starts two characters in, wraps four characters in. */
+const JSON_KEY_LINE = 'block pl-[4ch] -indent-[2ch]';
+
 function ReceivedByClaude() {
   return (
     <div className="border-t border-line bg-base px-5 py-5 sm:px-8">
@@ -12,18 +15,26 @@ function ReceivedByClaude() {
           no values
         </p>
       </div>
-      <pre className="code-plain mt-3 overflow-x-auto whitespace-pre-wrap text-ink">
+      {/* One block per JSON line with a hanging indent: on a narrow screen a long line wraps
+          under its own key instead of starting again at the left edge. */}
+      <pre className="code-plain mt-3 whitespace-pre-wrap text-ink">
         <code>
-          {'{ "request": "'}
-          {CLAUDE.request}
-          {'",\n'}
-          {'  "product": "Stripe",\n'}
-          {'  "keys": ['}
-          {CLAUDE.keys.map((key) => `"${key}"`).join(', ')}
-          {'],\n'}
-          {'  "values": '}
-          <span className="text-sealed-ink">never included</span>
-          {' }'}
+          <span className="block pl-[2ch] -indent-[2ch]">
+            {'{ "request": "'}
+            {CLAUDE.request}
+            {'",'}
+          </span>
+          <span className={JSON_KEY_LINE}>{'"product": "Stripe",'}</span>
+          <span className={JSON_KEY_LINE}>
+            {'"keys": ['}
+            {CLAUDE.keys.map((key) => `"${key}"`).join(', ')}
+            {'],'}
+          </span>
+          <span className={JSON_KEY_LINE}>
+            {'"values": '}
+            <span className="text-sealed-ink">never included</span>
+            {' }'}
+          </span>
         </code>
       </pre>
     </div>
@@ -42,7 +53,7 @@ export function ClaudeSection() {
             continuation={CLAUDE.continuation}
             status={CLAUDE.status}
           />
-          <p data-reveal className="mt-6 text-base leading-7 text-muted">
+          <p data-reveal className="mt-6 text-[1rem] leading-7 text-muted">
             {CLAUDE.lead}
           </p>
           <ol data-reveal className="mt-8 border-t border-line">
@@ -52,7 +63,7 @@ export function ClaudeSection() {
                   <span className="font-mono text-xs text-muted">
                     {String(i + 1).padStart(2, '0')}
                   </span>
-                  <span className="text-base font-semibold tracking-[-0.01em] text-ink">
+                  <span className="text-[1rem] font-semibold tracking-[-0.01em] text-ink">
                     {principle.title}
                   </span>
                 </p>
