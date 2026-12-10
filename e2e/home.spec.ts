@@ -213,11 +213,11 @@ test('how it works labels every step Live or Next and works by keyboard', async 
   await expect(tabs.getByRole('tab', { name: /Watch/ })).toHaveAttribute('aria-selected', 'true');
 });
 
-test('the Claude section is labelled Next and its confirmation card sends nothing', async ({
+test('the assistant section is labelled Next and its confirmation card sends nothing', async ({
   page,
 }) => {
   await gotoHome(page);
-  const claude = page.getByRole('region', { name: /Claude will see names, never values/ });
+  const claude = page.getByRole('region', { name: /assistant sees names, never values/ });
   await expect(claude.getByText('Next', { exact: true }).first()).toBeVisible();
   await expect(claude.getByText(/^This part is Next, not live\. When it ships,/)).toBeVisible();
   await (await settled(claude.getByRole('button', { name: 'Send link' }))).click();
@@ -332,13 +332,82 @@ test('the mobile header reaches every section', async ({ page }) => {
   const sections = page.getByRole('banner').getByRole('navigation', { name: 'Sections' });
   for (const [label, href] of [
     ['How it works', '/#how'],
-    ['Security', '/#guarantee'],
+    ['Security', '/security'],
     ['Limits', '/#limits'],
     ['FAQ', '/#faq'],
   ] as const) {
     await expect(sections.getByRole('link', { name: label })).toBeVisible();
     await expect(sections.getByRole('link', { name: label })).toHaveAttribute('href', href);
   }
+});
+
+test('the landing links to /security from the header and from each shortened block', async ({
+  page,
+}) => {
+  await gotoHome(page);
+  await expect(
+    page.getByRole('banner').getByRole('link', { name: 'Security', exact: true }).first(),
+  ).toHaveAttribute('href', '/security');
+  const main = page.getByRole('main');
+  await expect(main.getByRole('link', { name: /How to check each one/ })).toHaveAttribute(
+    'href',
+    '/security#evidence',
+  );
+  await expect(main.getByRole('link', { name: /All six limits/ })).toHaveAttribute(
+    'href',
+    '/security#limits',
+  );
+  await expect(main.getByRole('link', { name: /All nine answers/ })).toHaveAttribute(
+    'href',
+    '/security#faq',
+  );
+  await expect(page.locator('#limits li')).toHaveCount(3);
+  await expect(page.locator('#faq summary')).toHaveCount(5);
+  await expect(
+    page.getByRole('contentinfo').getByRole('link', { name: 'Evidence' }),
+  ).toHaveAttribute('href', '/security#evidence');
+});
+
+test('/security shows every limit, answer and check, with their labels, first-party only', async ({
+  page,
+}) => {
+  const violations = await watchCsp(page);
+  const thirdParty: string[] = [];
+  page.on('request', (req) => {
+    if (!isFirstParty(req.url())) thirdParty.push(req.url());
+  });
+  const response = await page.goto('/security', { waitUntil: 'networkidle' });
+  expect(response?.status()).toBe(200);
+  expect(await response?.text()).not.toMatch(/\sstyle="/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Security, stated.' })).toBeVisible();
+
+  const limits = page.locator('#limits ol > li');
+  await expect(limits).toHaveCount(6);
+  const revoke = limits.filter({ hasText: /Revoking a share/ });
+  await expect(revoke.getByText('Next', { exact: true })).toBeVisible();
+
+  const evidence = page.locator('#evidence ol > li');
+  await expect(evidence).toHaveCount(4);
+  await expect(page.locator('#evidence').getByText('Live', { exact: true })).toHaveCount(4);
+  await expect(evidence.getByText('How to check it')).toHaveCount(4);
+
+  const questions = page.locator('#faq summary');
+  await expect(questions).toHaveCount(9);
+  for (const topic of [/share a secret/, /AI assistant/]) {
+    const summary = questions.filter({ hasText: topic });
+    await summary.click();
+    await expect(
+      summary
+        .locator('xpath=..')
+        .getByText(/\bNext\b/)
+        .first(),
+    ).toBeVisible();
+  }
+
+  await page.getByRole('contentinfo').scrollIntoViewIfNeeded();
+  await page.waitForLoadState('networkidle');
+  expect(violations).toEqual([]);
+  expect(thirdParty).toEqual([]);
 });
 
 test('Escape hides a revealed value', async ({ page }) => {

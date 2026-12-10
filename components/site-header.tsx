@@ -29,7 +29,7 @@ type SiteHeaderProps = {
 
 const MARKETING_SECTIONS = [
   { href: '/#how', label: 'How it works' },
-  { href: '/#guarantee', label: 'Security' },
+  { href: '/security', label: 'Security' },
   { href: '/#limits', label: 'Limits' },
   { href: '/#faq', label: 'FAQ' },
 ] as const;

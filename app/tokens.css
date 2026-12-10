@@ -45,6 +45,14 @@
   --l-text-3: #868a92;
   --l-sealed: #4cc38a;
   --l-exposed: #ff7a70;
+
+  /* The closing's light panel: the brand's light palette, set into the dark page. */
+  --l-light-base: #fcfcfd;
+  --l-light-ink: #0e1116;
+  --l-light-muted: #5f6672;
+  --l-light-line: #e5e7eb;
+  --l-light-paper: #ffffff;
+  --l-light-line-strong: rgb(14 17 22 / 0.16);
 }
 
 /*
@@ -64,4 +72,15 @@
   --elev-card: none;
   --elev-lift: none;
   --elev-inset-top: none;
+}
+
+/* Inside the landing, a light panel takes the light palette back: "your secrets, in the light". */
+.landing .light-panel {
+  --base: var(--l-light-base);
+  --paper: var(--l-light-base);
+  --ink: var(--l-light-ink);
+  --muted: var(--l-light-muted);
+  --line: var(--l-light-line);
+  --l-raised-2: var(--l-light-paper);
+  --l-line-strong: var(--l-light-line-strong);
 }

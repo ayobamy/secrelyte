@@ -145,15 +145,36 @@ export const HOW = {
   ] satisfies HowStep[],
 } as const;
 
+/**
+ * The assistant interface: plain-language requests routed through an AI assistant. It is Next.
+ * The copy names no vendor or model and claims nothing about which assistants will work. The
+ * export and capability id keep their original names so the ledger tests stay as they are.
+ */
 export const CLAUDE = {
   status: 'next' as Status,
   capability: 'claude-interface' as Capability,
   title: 'Ask in plain language.',
-  continuation: 'Claude will see names, never values.',
-  lead: 'This part is Next, not live. When it ships, Claude proposes each action as a card, and nothing runs until you confirm it.',
+  continuation: 'Your AI assistant sees names, never values.',
+  lead: 'This part is Next, not live. When it ships, your assistant proposes each action as a card, and nothing runs until you confirm it.',
   request: 'send the stripe keys to dana@agency.com for 24 hours',
   recipient: 'dana@agency.com',
   keys: ['STRIPE_SECRET_KEY', 'STRIPE_WEBHOOK_SECRET'],
+  sender: 'Your assistant',
+  proposes: 'will propose. Nothing runs until you choose.',
+  receives: 'What the assistant will receive',
+  footnote: 'Names are enough to route the request. The values stay sealed in your vault.',
+} as const;
+
+/** The page that holds the full proof, every limit and every answer. */
+export const SECURITY_PAGE = {
+  href: '/security',
+  title: 'Security, stated.',
+  lead: 'What we test, how you can check it, and what zero knowledge cannot do for you.',
+  evidenceLink: 'How to check each one',
+  limitsLink: 'All six limits',
+  faqLink: 'All nine answers',
+  checkLabel: 'How to check it',
+  faqContinuation: 'All nine, in plain words.',
 } as const;
 
 export const EVIDENCE = {
@@ -163,18 +184,26 @@ export const EVIDENCE = {
     {
       title: 'A real browser looks for the plaintext.',
       body: 'CI runs signup, store and reveal end to end, then checks the outgoing requests for the secret.',
+      check:
+        'Store a secret with your browser’s network tab open and read the request body. You will find ciphertext, not the value.',
     },
     {
       title: 'Row-level security, forced on every Postgres table.',
       body: 'Tested in CI as a real second user, not with the service key.',
+      check:
+        'A browser cannot show you this one. A CI job signs in as a second user and fails the build if it can read your rows.',
     },
     {
       title: '100% branch coverage on the crypto module.',
       body: 'Its outputs are pinned by frozen test vectors.',
+      check:
+        'A browser cannot show you this one either. The crypto suite runs in CI and fails the build below 100% of branches.',
     },
     {
       title: 'No third-party scripts on vault pages.',
       body: 'A strict Content-Security-Policy decides what may run where secrets are decrypted.',
+      check:
+        'Open the vault page, then read the Content-Security-Policy response header in the network tab. Only scripts that carry the page’s one-time nonce may run.',
     },
   ],
 } as const;
@@ -224,9 +253,12 @@ export const LIMITS = {
   ] satisfies Limit[],
 } as const;
 
+/** The three sharpest limits, shown on the landing page; /security shows all six. */
+export const LANDING_LIMITS = LIMITS.items.filter((item) => ['01', '02', '03'].includes(item.n));
+
 export const FAQ = {
   title: 'Questions, answered plainly.',
-  continuation: 'Each answer comes from the security docs.',
+  continuation: 'Five here. All nine on the security page.',
   items: [
     {
       q: 'Can Secrelyte read my secrets?',
@@ -249,8 +281,8 @@ export const FAQ = {
       a: 'Not yet. Share links are Next: they will expire, carry a view limit, ask the recipient to prove the inbox with a code, notify you when they open, and be revocable at any time.',
     },
     {
-      q: 'Does Claude see my keys?',
-      a: 'The Claude interface is Next. When it ships, Claude sees product and key names, never values. It proposes an action and you confirm it.',
+      q: 'Does my AI assistant see my keys?',
+      a: 'The assistant interface is Next. When it ships, your assistant sees product and key names, never values. It proposes an action and you confirm it.',
     },
     {
       q: 'What does the server store?',
@@ -266,6 +298,9 @@ export const FAQ = {
     },
   ],
 } as const;
+
+/** Five questions on the landing page; /security answers all nine. */
+export const LANDING_FAQ = [0, 1, 4, 5, 6].map((i) => FAQ.items[i]);
 
 export const CLOSING = {
   title: 'Your secrets, in the light.',

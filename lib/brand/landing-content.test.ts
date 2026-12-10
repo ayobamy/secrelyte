@@ -5,6 +5,8 @@ import {
   FAQ,
   GUARANTEE,
   HOW,
+  LANDING_FAQ,
+  LANDING_LIMITS,
   LIMITS,
   LIVE_CAPABILITIES,
   LIVE_STRIP,
@@ -68,12 +70,41 @@ describe('landing capability ledger', () => {
     expect(revoke?.status).toBe('next');
   });
 
-  it('says Next wherever an FAQ answer describes sharing or Claude', () => {
+  it('says Next wherever an FAQ answer describes sharing or the assistant', () => {
+    const nextTopic = /share link|Claude interface|assistant interface|AI assistant/i;
+    // The guard must still find both Next answers, or a rewording could slip past it.
+    expect(
+      FAQ.items.filter((item) => nextTopic.test(item.a) || nextTopic.test(item.q)),
+    ).toHaveLength(2);
     for (const item of FAQ.items) {
-      if (/share link|Claude interface/i.test(item.a)) {
+      if (nextTopic.test(item.a) || nextTopic.test(item.q)) {
         expect(item.a, item.q).toMatch(/\bNext\b/);
       }
     }
+  });
+
+  it('shows a subset of the limits and answers on the landing page, and all on /security', () => {
+    expect(LANDING_LIMITS.length).toBe(3);
+    expect(LANDING_FAQ.length).toBe(5);
+    for (const item of LANDING_LIMITS) expect(LIMITS.items).toContain(item);
+    for (const item of LANDING_FAQ) expect(FAQ.items).toContain(item);
+    expect(LIMITS.items).toHaveLength(6);
+    expect(FAQ.items).toHaveLength(9);
+  });
+
+  it('names no assistant vendor or model in the assistant copy', () => {
+    const vendors = /\b(Claude|Anthropic|OpenAI|ChatGPT|GPT|Gemini|Copilot|Llama|Mistral)\b/;
+    const visible = [
+      CLAUDE.title,
+      CLAUDE.continuation,
+      CLAUDE.lead,
+      CLAUDE.sender,
+      CLAUDE.proposes,
+      CLAUDE.receives,
+      CLAUDE.footnote,
+    ];
+    expect(visible.filter((line) => vendors.test(line))).toEqual([]);
+    expect(FAQ.items.filter((item) => vendors.test(item.q) || vendors.test(item.a))).toEqual([]);
   });
 });
 

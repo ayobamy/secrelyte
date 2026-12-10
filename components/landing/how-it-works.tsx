@@ -20,14 +20,14 @@ const FRAGMENTS: Record<HowStep['id'], () => ReactNode> = {
 function StepPanel({ step }: { step: HowStep }) {
   const Fragment = FRAGMENTS[step.id];
   return (
-    <div className="grid h-full min-w-0 grid-cols-1 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+    <div className="grid h-full min-w-0 grid-cols-1 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
       <div className="flex flex-col justify-center px-5 py-8 sm:px-8 lg:py-10">
         <h3 className="max-w-[22rem] text-[1.5rem] leading-[1.2] font-semibold tracking-[-0.025em] text-balance text-ink">
           {step.title}
         </h3>
         <p className="mt-3 max-w-[24rem] text-[1rem] leading-7 text-muted">{step.body}</p>
       </div>
-      <div className="flex items-center justify-center border-t border-line bg-inset px-5 py-10 sm:px-10 lg:border-t-0 lg:border-l lg:py-10">
+      <div className="flex items-center justify-center border-t border-line bg-inset px-5 py-10 sm:px-10 lg:border-t-0 lg:border-l lg:py-8">
         <div className="w-full max-w-[28rem] min-w-0">
           <Fragment />
         </div>

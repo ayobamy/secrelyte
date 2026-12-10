@@ -1,64 +1,28 @@
-import { CLOSING, FAQ } from '@/lib/brand/landing-content';
-import { PrimaryLink, SecondaryLink } from '@/components/landing/cta';
+import { FAQ, LANDING_FAQ, SECURITY_PAGE } from '@/lib/brand/landing-content';
+import { Closing } from '@/components/landing/closing';
+import { FaqList } from '@/components/landing/faq-list';
 import { SectionHeading } from '@/components/landing/section-heading';
+import { TextLink } from '@/components/landing/text-link';
 
 /**
- * The last section: the FAQ as a native details/summary accordion (keyboard and screen-reader
- * behaviour for free, no client JS), then the closing call to action.
+ * The last section: five questions, split heading-left and answers-right, a link to the other
+ * four on /security, then the light closing panel.
  */
 export function Faq() {
   return (
     <section id="faq" aria-labelledby="faq-title" className="wrap section">
-      <div>
-        <SectionHeading id="faq-title" title={FAQ.title} continuation={FAQ.continuation} />
-        <ol
-          data-reveal
-          className="mt-12 grid grid-cols-1 items-start gap-x-12 border-t border-line lg:grid-cols-2"
-        >
-          {FAQ.items.map((item, i) => (
-            <li key={item.q} className="border-b border-line">
-              <details className="faq-item">
-                <summary className="flex items-center gap-4 py-4">
-                  <span className="w-7 shrink-0 font-mono text-[12px] text-faint">
-                    {String(i + 1).padStart(2, '0')}.
-                  </span>
-                  <span className="flex-1 text-[1rem] font-medium tracking-[-0.01em] text-ink">
-                    {item.q}
-                  </span>
-                  <span
-                    aria-hidden
-                    className="faq-icon grid h-6 w-6 shrink-0 place-items-center text-lg text-faint"
-                  >
-                    +
-                  </span>
-                </summary>
-                <div className="faq-body pb-5 pl-11 sm:pr-12">
-                  <p className="max-w-2xl text-[0.9375rem] leading-6 text-muted">{item.a}</p>
-                </div>
-              </details>
-            </li>
-          ))}
-        </ol>
-      </div>
-
-      <div
-        data-reveal
-        className="closing mt-24 flex flex-col items-start gap-8 border-t border-line pt-16 pb-24 lg:mt-32 lg:flex-row lg:items-end lg:justify-between lg:pt-24 lg:pb-28"
-      >
-        <div>
-          <h2
-            id="closing-title"
-            className="max-w-[44rem] text-[2.5rem] leading-[1.05] font-semibold tracking-[-0.04em] text-balance text-ink sm:text-[3.5rem]"
-          >
-            {CLOSING.title} <span className="text-muted">{CLOSING.continuation}</span>
-          </h2>
-          <p className="mt-5 max-w-[34rem] text-[1rem] leading-7 text-muted">{CLOSING.lead}</p>
+      <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
+        <div className="lg:col-span-5">
+          <SectionHeading id="faq-title" title={FAQ.title} continuation={FAQ.continuation} />
+          <p className="mt-8">
+            <TextLink href={`${SECURITY_PAGE.href}#faq`}>{SECURITY_PAGE.faqLink}</TextLink>
+          </p>
         </div>
-        <div className="flex shrink-0 flex-wrap gap-3">
-          <PrimaryLink href="/signup">Create a vault</PrimaryLink>
-          <SecondaryLink href="/login">Unlock your vault</SecondaryLink>
+        <div className="lg:col-span-7">
+          <FaqList items={LANDING_FAQ} />
         </div>
       </div>
+      <Closing />
     </section>
   );
 }

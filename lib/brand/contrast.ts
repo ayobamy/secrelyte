@@ -23,6 +23,9 @@ export const LANDING_SWATCHES = {
   sealed: '#4CC38A',
   exposed: '#FF7A70',
   signal: '#F5B32E',
+  lightBase: '#FCFCFD',
+  lightInk: '#0E1116',
+  lightMuted: '#5F6672',
 } as const;
 
 function channel(value: number): number {

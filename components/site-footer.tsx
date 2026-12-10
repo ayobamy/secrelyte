@@ -6,9 +6,16 @@ const COLUMNS = [
     title: 'Product',
     links: [
       { href: '/#how', label: 'How it works' },
-      { href: '/#guarantee', label: 'Security' },
-      { href: '/#evidence', label: 'Evidence' },
+      { href: '/#guarantee', label: 'The guarantee' },
       { href: '/#faq', label: 'FAQ' },
+    ],
+  },
+  {
+    title: 'Security',
+    links: [
+      { href: '/security#evidence', label: 'Evidence' },
+      { href: '/security#limits', label: 'Limits' },
+      { href: '/security#faq', label: 'All questions' },
     ],
   },
   {
@@ -20,12 +27,12 @@ const COLUMNS = [
   },
 ] as const;
 
-/** The landing footer: one hairline above it, the brand and its one hard line, two columns. */
+/** The public footer (landing and /security): a hairline, the brand and its one hard line, three columns. */
 export function SiteFooter() {
   return (
     <footer className="mt-auto border-t border-line">
       <div className="wrap grid grid-cols-1 gap-10 py-14 lg:grid-cols-12">
-        <div className="lg:col-span-7">
+        <div className="lg:col-span-6">
           <p className="flex items-center gap-2.5 text-ink">
             <Mark size={22} weight={2.7} title="" />
             <span className="text-[1rem] font-semibold tracking-[-0.02em]">Secrelyte</span>
@@ -35,7 +42,7 @@ export function SiteFooter() {
             gone. That is the product, not a disclaimer.
           </p>
         </div>
-        <nav aria-label="Footer" className="grid grid-cols-2 gap-8 lg:col-span-5">
+        <nav aria-label="Footer" className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:col-span-6">
           {COLUMNS.map((column) => (
             <div key={column.title}>
               <p className="text-sm font-medium text-ink">{column.title}</p>

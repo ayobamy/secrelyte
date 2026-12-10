@@ -9,6 +9,7 @@ const landingComponents = readdirSync('components/landing')
 
 const surfaces = [
   'app/page.tsx',
+  'app/security/page.tsx',
   'app/(app)/login/page.tsx',
   'app/(app)/signup/page.tsx',
   'app/(app)/vault/page.tsx',
@@ -33,6 +34,7 @@ const surfaces = [
 
 const landing = [
   'app/page.tsx',
+  'app/security/page.tsx',
   'components/product-preview.tsx',
   'components/site-footer.tsx',
   'components/site-header.tsx',

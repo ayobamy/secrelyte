@@ -12,7 +12,7 @@ type PreviewButtonProps = {
 
 /**
  * A control in a Next-feature preview. It is a real button, so it is operable by keyboard,
- * and pressing it says plainly that nothing happened, the same way the Claude card does.
+ * and pressing it says plainly that nothing happened, the same way the assistant card does.
  */
 export function PreviewButton({ label, response, hint, tone = 'ink' }: PreviewButtonProps) {
   const [pressed, setPressed] = useState(false);

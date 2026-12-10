@@ -68,6 +68,13 @@ html:has(.landing) .grain {
   box-shadow: inset 0 1px 0 var(--l-line);
 }
 
+/* A step below the canvas: a value held on screen. */
+.inset {
+  border: 1px solid var(--l-line-strong);
+  border-radius: var(--radius);
+  background: var(--l-inset);
+}
+
 /* A grid whose 1px gaps draw the dividers: the cells paint the panel, the gaps show the line. */
 .hairline-grid {
   background: var(--line);
@@ -218,36 +225,81 @@ html:has(.landing) .grain {
 
 /* ---------- The guarantee ---------- */
 
-/* The browser's steps as a rail: a node per step, a hairline between them. */
-.flow-rail > li {
+/* Zone names: where the value is. Small, white, a hairline running out to the right. */
+.flow-zone {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  color: var(--l-text);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.flow-zone::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--l-line);
+}
+
+.flow-label {
+  color: var(--l-text-3);
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 12px;
+}
+
+/* The value's path through the browser: a node per stage, a hairline rail between them. */
+.flow > li {
   position: relative;
+  padding-bottom: 1.5rem;
   padding-left: 1.75rem;
 }
 
-.flow-rail > li::before {
+.flow > li::before {
   content: '';
   position: absolute;
-  top: 1.1875rem;
+  top: 0.3125rem;
   left: 0.1875rem;
   width: 9px;
   height: 9px;
   border: 1.5px solid var(--l-text-2);
   border-radius: 999px;
-  background: var(--l-raised-2);
+  background: var(--l-canvas);
 }
 
-.flow-rail > li::after {
+.flow > li::after {
   content: '';
   position: absolute;
-  top: 2rem;
-  bottom: -1.1875rem;
+  top: 1.125rem;
+  bottom: 0.25rem;
   left: 0.46875rem;
   width: 1px;
   background: var(--l-line-strong);
 }
 
-.flow-rail > li:last-child::after {
-  display: none;
+/* The section's one accent: the boundary only ciphertext crosses. */
+.flow-boundary {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0.5rem 0 2.25rem;
+  color: var(--signal);
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.flow-boundary::before,
+.flow-boundary::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--signal);
+}
+
+.flow-boundary::before {
+  flex: 0 0 1.75rem;
 }
 
 /* ---------- How it works ---------- */
@@ -277,11 +329,6 @@ html:has(.landing) .grain {
 
 .step-tab[aria-selected='true'] .step-bar {
   transform: scaleX(1);
-}
-
-.dashed-box {
-  border: 1px dashed color-mix(in srgb, var(--l-text-3) 60%, transparent);
-  border-radius: var(--radius);
 }
 
 /* minmax(0, 1fr) and min-width: 0 let the panels shrink to the box instead of setting its width. */

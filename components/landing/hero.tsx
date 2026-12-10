@@ -47,7 +47,7 @@ export function Hero() {
         </p>
         <ul
           aria-label="Live today"
-          className="grid grid-cols-1 gap-x-6 gap-y-1.5 text-sm text-muted min-[480px]:grid-cols-2 lg:flex lg:flex-1 lg:justify-between lg:gap-0"
+          className="grid grid-cols-1 gap-x-6 gap-y-1.5 text-sm text-muted min-[480px]:grid-cols-2 lg:flex lg:flex-wrap lg:gap-x-10"
         >
           {LIVE_STRIP.map((item) => (
             <li key={item} className="flex items-center gap-2.5">

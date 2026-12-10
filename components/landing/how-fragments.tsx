@@ -9,47 +9,49 @@ import { CLAUDE, DEMO_KEY_NAME, DEMO_SECRET } from '@/lib/brand/landing-content'
  * that nothing happened, because the capability has not shipped.
  */
 
-const PRODUCTS = [
-  { name: 'Stripe', env: 'production', keys: 3, active: true },
-  { name: 'Postgres', env: 'staging', keys: 2, active: false },
-  { name: 'Resend', env: 'production', keys: 1, active: false },
+const FILTERS = ['All', 'Stripe', 'Postgres', 'Resend'] as const;
+
+const STRIPE_KEYS = [
+  { name: DEMO_KEY_NAME, sealed: '7c2e91f40ad8b3e6' },
+  { name: 'STRIPE_WEBHOOK_SECRET', sealed: '19fa0c72b84ed3a5' },
+  { name: 'STRIPE_RESTRICTED_KEY', sealed: 'a91c5f07e2b34d61' },
 ] as const;
 
+/** Pick: filter by product, then the key by its readable name. Every value is still sealed. */
 export function PickFragment() {
   return (
-    <div className="space-y-3">
-      <div className="dashed-box flex items-center justify-between gap-3 px-4 py-3">
-        <p className="min-w-0 text-sm text-muted">Ask for a key in plain language</p>
-        <StatusTag status="next" className="shrink-0" />
-      </div>
-      <div className="chip-card overflow-hidden">
-        <ul aria-label="Products">
-          {PRODUCTS.map((p) => (
-            <li
-              key={p.name}
-              className="key-row flex items-center justify-between gap-3 border-b border-line px-4 py-3 last:border-b-0"
-              data-active={p.active ? 'true' : 'false'}
-            >
-              <p className="flex min-w-0 items-center gap-2.5">
-                <span className={p.active ? 'font-semibold text-ink' : 'text-ink'}>{p.name}</span>
-                <span className="pill">{p.env}</span>
-              </p>
-              <p className="shrink-0 font-mono text-[12px] text-muted max-[400px]:hidden">
-                {p.keys} {p.keys === 1 ? 'key' : 'keys'}
-              </p>
-            </li>
-          ))}
-        </ul>
-        <div className="border-t border-line bg-base px-4 py-3">
-          <p className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-            <span className="font-mono text-[13px] font-medium text-ink">{DEMO_KEY_NAME}</span>
-            <span className="flex min-w-0 items-center gap-1.5 font-mono text-[12px] text-sealed-ink">
-              <span aria-hidden className="sealed-dot shrink-0" />
-              ciphertext until revealed
+    <div className="chip-card overflow-hidden">
+      <ul
+        aria-label="Filter by product"
+        className="flex flex-wrap gap-1.5 border-b border-line px-4 py-3"
+      >
+        {FILTERS.map((name) => (
+          <li
+            key={name}
+            className={
+              name === 'Stripe'
+                ? 'rounded-full bg-ink px-3 py-1 text-[13px] font-medium text-canvas'
+                : 'rounded-full px-3 py-1 text-[13px] text-muted ring-1 ring-line-strong'
+            }
+          >
+            {name}
+          </li>
+        ))}
+      </ul>
+      <ul aria-label="Keys in Stripe">
+        {STRIPE_KEYS.map((key, i) => (
+          <li
+            key={key.name}
+            className="key-row flex items-center justify-between gap-4 border-b border-line px-4 py-3 last:border-b-0"
+            data-active={i === 0 ? 'true' : 'false'}
+          >
+            <span className="min-w-0 truncate font-mono text-[13px] text-ink">{key.name}</span>
+            <span className="shrink-0 font-mono text-[12px] text-sealed-ink max-[400px]:hidden">
+              {key.sealed}…
             </span>
-          </p>
-        </div>
-      </div>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

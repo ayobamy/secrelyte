@@ -8,7 +8,7 @@ type Outcome = 'pending' | 'cancelled' | 'sent';
 
 const RESULT: Record<Exclude<Outcome, 'pending'>, string> = {
   cancelled: 'Cancelled. Nothing was sent.',
-  sent: 'Preview only. The Claude interface is Next, so nothing was sent.',
+  sent: 'Preview only. The assistant interface is Next, so nothing was sent.',
 };
 
 /**

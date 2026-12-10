@@ -42,6 +42,12 @@ describe('landing (dark) text contrast', () => {
     );
   });
 
+  it('keeps the light closing panel at WCAG AA', () => {
+    const { lightBase, lightInk, lightMuted } = LANDING_SWATCHES;
+    expect(contrastRatio(lightInk, lightBase)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(lightMuted, lightBase)).toBeGreaterThanOrEqual(4.5);
+  });
+
   it('mirrors the landing tokens in app/tokens.css exactly', () => {
     const css = readFileSync('app/tokens.css', 'utf8');
     const token: Record<keyof typeof LANDING_SWATCHES, string> = {
@@ -55,6 +61,9 @@ describe('landing (dark) text contrast', () => {
       sealed: '--l-sealed',
       exposed: '--l-exposed',
       signal: '--signal',
+      lightBase: '--l-light-base',
+      lightInk: '--l-light-ink',
+      lightMuted: '--l-light-muted',
     };
     for (const [key, name] of Object.entries(token)) {
       const match = css.match(new RegExp(`${name}:\\s*(#[0-9a-fA-F]{6});`));

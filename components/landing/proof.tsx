@@ -1,26 +1,14 @@
-import { EVIDENCE, LIMITS } from '@/lib/brand/landing-content';
+import { EVIDENCE, LANDING_LIMITS, LIMITS, SECURITY_PAGE } from '@/lib/brand/landing-content';
+import { LimitList } from '@/components/landing/limit-list';
 import { SectionHeading } from '@/components/landing/section-heading';
 import { StatusTag } from '@/components/landing/status-tag';
-
-function Check() {
-  return (
-    <svg aria-hidden width="18" height="18" viewBox="0 0 18 18" fill="none">
-      <circle cx="9" cy="9" r="8.25" stroke="currentColor" strokeOpacity="0.35" strokeWidth="1.5" />
-      <path
-        d="M5.5 9.25 7.75 11.5 12.5 6.5"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
+import { TextLink } from '@/components/landing/text-link';
 
 /**
- * Proof, then limits, in one section, each with the shared heading. The four checks behind the
- * guarantee sit in one framed row under a single Live label, since every one of them runs in CI
- * or ships today. Every limit from the threat model follows as a two-column list.
+ * Proof, then limits, with no card frame: four checks as open columns on hairlines, each
+ * carrying its own Live label (it labels the capability, not the heading), then the three
+ * sharpest limits. Each block ends in a link to /security, where a visitor can see how to
+ * check every claim and read all six limits.
  */
 export function Proof() {
   return (
@@ -29,18 +17,12 @@ export function Proof() {
         id="evidence-title"
         title={EVIDENCE.title}
         continuation={EVIDENCE.continuation}
-        status="live"
       />
 
-      <ul
-        data-reveal
-        className="frame hairline-grid mt-14 grid grid-cols-1 gap-px overflow-hidden sm:grid-cols-2 lg:grid-cols-4"
-      >
+      <ul data-reveal className="mt-14 grid grid-cols-1 gap-x-10 sm:grid-cols-2 lg:grid-cols-4">
         {EVIDENCE.cards.map((card) => (
-          <li key={card.title} className="bg-paper px-5 py-7 sm:px-6">
-            <span className="text-sealed-ink">
-              <Check />
-            </span>
+          <li key={card.title} className="border-t border-line-strong pt-6 pb-8">
+            <StatusTag status="live" />
             <h3 className="mt-5 text-[1rem] leading-6 font-semibold tracking-[-0.01em] text-balance text-ink">
               {card.title}
             </h3>
@@ -48,30 +30,18 @@ export function Proof() {
           </li>
         ))}
       </ul>
+      <p className="mt-2">
+        <TextLink href={`${SECURITY_PAGE.href}#evidence`}>{SECURITY_PAGE.evidenceLink}</TextLink>
+      </p>
 
       <div id="limits" className="mt-28 lg:mt-36">
         <SectionHeading id="limits-title" title={LIMITS.title} continuation={LIMITS.continuation} />
-        <ol
-          data-reveal
-          className="mt-12 grid grid-cols-1 gap-x-12 border-t border-line sm:grid-cols-2"
-        >
-          {LIMITS.items.map((item) => (
-            <li key={item.n} className="flex gap-4 border-b border-line py-5">
-              <span className="w-5 shrink-0 pt-px font-mono text-[12px] leading-6 text-faint">
-                {item.n}
-              </span>
-              <div className="min-w-0">
-                <p className="text-[0.9375rem] leading-6 font-medium text-ink">
-                  {item.title}
-                  {item.status ? (
-                    <StatusTag status={item.status} className="ml-2 -translate-y-px" />
-                  ) : null}
-                </p>
-                <p className="mt-1 text-[0.9375rem] leading-6 text-muted">{item.body}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
+        <div className="mt-12">
+          <LimitList items={LANDING_LIMITS} columns={3} />
+        </div>
+        <p className="mt-8">
+          <TextLink href={`${SECURITY_PAGE.href}#limits`}>{SECURITY_PAGE.limitsLink}</TextLink>
+        </p>
       </div>
     </section>
   );
