@@ -13,9 +13,10 @@ import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
 
 /**
- * The story, one job per section: the guarantee and a live vault above the fold, the pain,
- * the guarantee as a diagram, how it works, Claude as the interface (Next), evidence, limits,
- * FAQ, and a closing call to action. Every capability is labelled Live or Next.
+ * The story, one job per section: the guarantee with the product framed beneath it, the pain,
+ * the guarantee in the page's one dark band, how it works, Claude as the interface (Next),
+ * evidence, limits, FAQ, and a closing call to action. Every capability is labelled Live or
+ * Next.
  */
 export default function Home() {
   return (

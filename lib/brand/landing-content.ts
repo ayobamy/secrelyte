@@ -41,34 +41,37 @@ export const LIVE_STRIP = [
   'No third-party scripts on vault pages',
 ] as const;
 
+/**
+ * Section headings are two-tone: an ink title, then a muted continuation in the same line.
+ * No eyebrow labels.
+ */
 export const PAIN = {
-  eyebrow: 'The problem',
-  title: 'Keys leak through the shortcuts. Not through broken math.',
-  lead: 'Getting a key out is slow. Handing it over is worse.',
+  title: 'Keys leak through the shortcuts, not through broken math.',
+  continuation: 'Getting a key out is slow. Handing it over is worse.',
   cards: [
     {
       n: '01',
-      tags: ['Retrieval'],
+      tag: 'Retrieval',
       title: 'Five interactions for one string.',
       body: 'Open the app, find the vault, find the item, find the field, copy. For a string you needed four seconds ago.',
       steps: ['Open the app', 'Find the vault', 'Find the item', 'Find the field', 'Copy'],
     },
     {
       n: '02',
-      tags: ['Handoff'],
+      tag: 'Handoff',
       title: 'So the key goes into Slack.',
       body: 'Or email, or WhatsApp. Plaintext, permanent, in a channel with unclear retention and a search index.',
       channels: ['Slack', 'Email', 'WhatsApp'],
     },
     {
       n: '03',
-      tags: ['Secure links'],
+      tag: 'Secure links',
       title: 'The safe path has six steps.',
       body: 'Pick an expiry, set a password, choose a view limit, copy, paste, send the password separately. Under time pressure, people skip it.',
       settings: ['Expiry', 'Password', 'View limit', 'Copy', 'Paste', 'Send password separately'],
     },
   ],
-  statementEyebrow: 'The pattern',
+  patternLabel: 'The pattern',
   timelineLabel: 'The same key, later',
   timeline: [
     { when: 'Week 1', what: 'Pasted into a DM', tone: 'plain' },
@@ -80,9 +83,9 @@ export const PAIN = {
 } as const;
 
 export const GUARANTEE = {
-  eyebrow: 'The guarantee',
-  title: 'Your password stays in the browser. The server gets ciphertext.',
-  lead: 'So we started from the other end: a server that cannot read what it stores. HKDF gives the server a login key in place of your password. The encryption key never leaves.',
+  title: 'Your password stays in the browser.',
+  continuation:
+    'So we started from the other end: a server that gets ciphertext and holds no key to open it.',
   lit: 'This browser',
   litNote: 'in the light',
   dark: 'Our server',
@@ -140,9 +143,9 @@ export type HowStep = {
 };
 
 export const HOW = {
-  eyebrow: 'How it works',
   title: 'Pick. Reveal. Send. Watch.',
-  lead: 'Two of these ship today. Two are next, and they are labelled that way everywhere on this page.',
+  continuation:
+    'Two of these ship today. Two are next, and they are labelled that way everywhere on this page.',
   steps: [
     {
       id: 'pick',
@@ -188,10 +191,10 @@ export const HOW = {
 } as const;
 
 export const CLAUDE = {
-  eyebrow: 'Claude as the interface',
   status: 'next' as Status,
   capability: 'claude-interface' as Capability,
-  title: 'Ask in plain language. Claude will see names, never values.',
+  title: 'Ask in plain language.',
+  continuation: 'Claude will see names, never values.',
   lead: 'This part is Next, not live. When it ships, Claude routes your request and proposes an action. A card shows exactly what will happen, and nothing runs until you confirm it.',
   request: 'send the stripe keys to dana@agency.com for 24 hours',
   recipient: 'dana@agency.com',
@@ -213,9 +216,8 @@ export const CLAUDE = {
 } as const;
 
 export const EVIDENCE = {
-  eyebrow: 'Evidence',
   title: 'The guarantee is tested, not promised.',
-  lead: 'Four checks stand behind the claim at the top of this page. Each one runs in CI or ships with every page.',
+  continuation: 'Four checks stand behind it. Each one runs in CI or ships with every page.',
   cards: [
     {
       tag: 'End to end',
@@ -248,9 +250,8 @@ export type Limit = {
 };
 
 export const LIMITS = {
-  eyebrow: 'Limits',
   title: 'Limits, stated.',
-  lead: 'Zero knowledge has costs. These are ours, written down before you find them.',
+  continuation: 'Zero knowledge has costs. These are ours, written down before you find them.',
   items: [
     {
       n: '01',
@@ -286,18 +287,9 @@ export const LIMITS = {
   ] satisfies Limit[],
 } as const;
 
-export const RECOVERY_CHALLENGE = {
-  words: 24,
-  asks: [
-    { index: 4, value: 'harbor' },
-    { index: 11, value: 'orbit' },
-    { index: 19, value: '' },
-  ],
-} as const;
-
 export const FAQ = {
-  eyebrow: 'FAQ',
   title: 'Questions, answered plainly.',
+  continuation: 'Short answers, in plain words.',
   items: [
     {
       q: 'Can Secrelyte read my secrets?',
@@ -339,6 +331,7 @@ export const FAQ = {
 } as const;
 
 export const CLOSING = {
-  title: 'Your secrets, in the light. Our server, in the dark.',
+  title: 'Your secrets, in the light.',
+  continuation: 'Our server, in the dark.',
   lead: 'Put your keys somewhere we cannot read them. Create a vault in your browser, download your recovery kit, type back three words, and it opens.',
 } as const;

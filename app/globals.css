@@ -83,21 +83,13 @@ body {
   transition: stroke-dashoffset 100ms linear;
 }
 
-/* Masked values: sealed-green dots with a slow light pass, one rule instead of per-dot delays. */
+/* Masked values: sealed-green dots, still. A moving light pass read as loading, not sealed. */
 .sealed-dots {
   display: inline-block;
   max-width: 100%;
   overflow: hidden;
   white-space: nowrap;
   color: var(--sealed-ink);
-  mask-image: linear-gradient(
-    90deg,
-    black 0 40%,
-    color-mix(in srgb, black 30%, transparent) 50%,
-    black 60% 100%
-  );
-  mask-size: 300% 100%;
-  mask-position: 0% 0;
 }
 
 .ink-shine {
@@ -149,22 +141,6 @@ body {
     animation-delay: 320ms;
   }
 
-  .sealed-dots {
-    animation: dots-pass 3.2s var(--ease) infinite;
-  }
-
-  .nudge {
-    animation: nudge 2.4s var(--ease) infinite;
-  }
-
-  .group:hover .nudge {
-    animation-play-state: paused;
-  }
-
-  .cta-shine::after {
-    animation: shine-pass 4.4s var(--ease) infinite;
-  }
-
   .ink-shine:hover::after {
     animation: sweep 700ms var(--ease) both;
   }
@@ -183,40 +159,9 @@ body {
   }
 }
 
-@keyframes dots-pass {
-  from {
-    mask-position: 100% 0;
-  }
-  to {
-    mask-position: 0% 0;
-  }
-}
-
-@keyframes nudge {
-  0%,
-  70%,
-  100% {
-    transform: translateX(0);
-  }
-  80% {
-    transform: translateX(4px);
-  }
-}
-
 @keyframes sweep {
   to {
     transform: translateX(280%) skewX(-20deg);
-  }
-}
-
-@keyframes shine-pass {
-  0%,
-  72% {
-    transform: translateX(-120%) skewX(-16deg);
-  }
-  88%,
-  100% {
-    transform: translateX(140%) skewX(-16deg);
   }
 }
 

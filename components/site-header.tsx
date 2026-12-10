@@ -55,18 +55,18 @@ function MarketingNav() {
         ))}
       </ul>
       <span aria-hidden className="mx-1 hidden h-4 w-px bg-line md:block" />
-      <Link prefetch href="/login" className={navClass(false)}>
+      <Link prefetch href="/login" className={`${navClass(false)} whitespace-nowrap`}>
         Unlock
       </Link>
       <Link
         prefetch
         href="/signup"
-        className={`group ml-1 inline-flex items-center gap-2 rounded-full bg-ink py-1.5 pr-1.5 pl-3.5 text-paper no-underline transition-transform ${ease} hover:bg-ink/90 active:scale-[0.98]`}
+        className={`group ml-1 inline-flex items-center gap-2 rounded-full bg-ink py-1.5 pr-1.5 pl-3.5 whitespace-nowrap text-paper no-underline transition-transform ${ease} hover:bg-ink/90 active:scale-[0.98]`}
       >
         Create a vault
         <span
           aria-hidden
-          className={`grid h-5 w-5 place-items-center rounded-full bg-signal text-[11px] font-semibold text-ink transition-transform ${ease} group-hover:translate-x-0.5`}
+          className={`grid h-5 w-5 place-items-center rounded-full bg-signal text-xs font-semibold text-ink transition-transform ${ease} group-hover:translate-x-0.5`}
         >
           →
         </span>
@@ -130,9 +130,32 @@ export function SiteHeader({
   const brand = (
     <>
       <Mark size={22} />
-      <span className="text-[15px] font-semibold tracking-tight">Secrelyte</span>
+      <span className="text-base font-semibold tracking-tight">Secrelyte</span>
     </>
   );
+  if (variant === 'marketing' && !solid) {
+    // The landing page: a flat bar on the page's content width, one hairline under it.
+    return (
+      <header className="sticky top-0 z-20 border-b border-line bg-base/85 backdrop-blur-md">
+        <a
+          href="#content"
+          className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-6 focus:z-30 focus:bg-paper focus:px-3 focus:py-2 focus:text-sm"
+        >
+          Skip to content
+        </a>
+        <div className="mx-auto flex h-16 w-full max-w-[76rem] items-center justify-between gap-2 px-4 sm:px-8">
+          <Link
+            prefetch
+            href="/"
+            className="flex shrink-0 items-center gap-2 rounded-full py-1 pr-2 pl-1 text-ink no-underline"
+          >
+            {brand}
+          </Link>
+          <MarketingNav />
+        </div>
+      </header>
+    );
+  }
   return (
     // Sticky on the long landing page and the open vault, where Lock has to stay in reach. The
     // sign-in columns are short, and a sticky header would only cover their heading.

@@ -7,7 +7,6 @@ import { StatusTag } from '@/components/landing/status-tag';
 type StepTabsProps = {
   steps: readonly HowStep[];
   panels: readonly ReactNode[];
-  intro: ReactNode;
 };
 
 /**
@@ -20,7 +19,7 @@ type StepTabsProps = {
  * panel and switching never moves the page. Inactive panels are visibility:hidden, which also
  * takes them out of the accessibility tree and the tab order, as the hidden attribute would.
  */
-export function StepTabs({ steps, panels, intro }: StepTabsProps) {
+export function StepTabs({ steps, panels }: StepTabsProps) {
   const [active, setActive] = useState(0);
   const tabs = useRef<Array<HTMLButtonElement | null>>([]);
 
@@ -48,52 +47,49 @@ export function StepTabs({ steps, panels, intro }: StepTabsProps) {
   }
 
   return (
-    <div className="grid grid-cols-1 gap-3 lg:grid-cols-12">
-      <div data-reveal className="panel flex flex-col p-6 sm:p-8 lg:col-span-5 lg:p-10">
-        {intro}
-        <div
-          role="tablist"
-          aria-label="How it works, step by step"
-          aria-orientation="vertical"
-          className="mt-10 border-t border-line lg:mt-auto"
-        >
-          {steps.map((step, i) => {
-            const selected = i === active;
-            return (
-              <button
-                key={step.id}
-                ref={(el) => {
-                  tabs.current[i] = el;
-                }}
-                type="button"
-                role="tab"
-                id={`how-tab-${step.id}`}
-                aria-selected={selected}
-                aria-controls={`how-panel-${step.id}`}
-                tabIndex={selected ? 0 : -1}
-                onClick={() => setActive(i)}
-                onKeyDown={(event) => onKeyDown(event, i)}
-                className="step-tab relative block w-full border-b border-line py-5 text-left"
-              >
-                <span className="flex items-center gap-4">
-                  <span className="step-n font-mono text-sm text-muted">{step.n}.</span>
-                  <span className="step-name text-xl font-medium tracking-[-0.02em] text-muted">
-                    {step.name}
-                  </span>
-                  <StatusTag status={step.status} className="ml-auto" />
+    <div
+      data-reveal
+      className="frame mt-12 grid grid-cols-1 overflow-hidden lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]"
+    >
+      <div
+        role="tablist"
+        aria-label="How it works, step by step"
+        aria-orientation="vertical"
+        className="flex flex-col border-b border-line lg:border-r lg:border-b-0"
+      >
+        {steps.map((step, i) => {
+          const selected = i === active;
+          return (
+            <button
+              key={step.id}
+              ref={(el) => {
+                tabs.current[i] = el;
+              }}
+              type="button"
+              role="tab"
+              id={`how-tab-${step.id}`}
+              aria-selected={selected}
+              aria-controls={`how-panel-${step.id}`}
+              tabIndex={selected ? 0 : -1}
+              onClick={() => setActive(i)}
+              onKeyDown={(event) => onKeyDown(event, i)}
+              className="step-tab relative block w-full flex-1 border-b border-line px-5 py-5 text-left last:border-b-0 sm:px-8"
+            >
+              <span className="flex items-center gap-4">
+                <span className="font-mono text-xs text-muted">{step.n}.</span>
+                <span className="step-name text-xl font-medium tracking-[-0.02em] text-muted">
+                  {step.name}
                 </span>
-                <span className="mt-1 block pl-[2.55rem] text-sm text-muted">{step.summary}</span>
-                <span
-                  aria-hidden
-                  className="step-bar absolute -bottom-px left-0 h-0.5 w-full rounded-full bg-signal"
-                />
-              </button>
-            );
-          })}
-        </div>
+                <StatusTag status={step.status} className="ml-auto" />
+              </span>
+              <span className="mt-1 block pl-9 text-sm text-muted">{step.summary}</span>
+              <span aria-hidden className="step-bar absolute top-0 left-0 h-full w-0.5 bg-signal" />
+            </button>
+          );
+        })}
       </div>
 
-      <div data-reveal className="panel flex min-w-0 flex-col overflow-hidden lg:col-span-7">
+      <div className="flex min-w-0 flex-col">
         <div className="tab-stack flex-1">
           {steps.map((step, i) => (
             <div
@@ -103,20 +99,20 @@ export function StepTabs({ steps, panels, intro }: StepTabsProps) {
               aria-labelledby={`how-tab-${step.id}`}
               data-active={i === active}
               tabIndex={0}
-              className="rounded-[2rem] focus-visible:outline-offset-[-6px]"
+              className="focus-visible:outline-offset-[-4px]"
             >
               {panels[i]}
             </div>
           ))}
         </div>
-        <div className="flex items-center justify-between gap-3 border-t border-line px-5 py-4 sm:px-8 lg:px-10">
+        <div className="flex items-center justify-between gap-3 border-t border-line px-5 py-3.5 sm:px-8">
           <p className="font-mono text-xs text-muted">
             Step {steps[active].n} of {String(steps.length).padStart(2, '0')}
           </p>
           <button
             type="button"
             onClick={() => setActive((active + 1) % steps.length)}
-            className="inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-sm text-ink ring-1 ring-line transition-colors duration-300 hover:bg-base"
+            className="inline-flex h-9 items-center gap-2 rounded-full px-4 text-sm text-ink ring-1 ring-line transition-colors duration-300 hover:bg-base"
           >
             {active === steps.length - 1
               ? `Back to ${steps[0].name}`

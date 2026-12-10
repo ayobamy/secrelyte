@@ -17,6 +17,9 @@
   --paper: #ffffff;
   --ease: cubic-bezier(0.32, 0.72, 0, 1);
 
+  /* The landing page's one container radius: every frame, inset and field uses it. */
+  --radius: 12px;
+
   /* Elevation. Ink at low alpha, never pure black, so shadows stay warm on the light base. */
   --elev-pill: 0 8px 30px rgb(14 17 22 / 0.04);
   --elev-float: 0 18px 50px rgb(14 17 22 / 0.05);

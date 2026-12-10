@@ -49,9 +49,7 @@ export function ConfirmCard() {
   return (
     <div className="chip-card p-4 sm:p-5">
       <div className="flex items-center justify-between gap-3">
-        <p className="text-xs font-medium tracking-[0.18em] text-muted uppercase">
-          Proposed action
-        </p>
+        <p className="text-xs text-muted">Proposed action</p>
         <p className="flex items-center gap-3">
           <span className="hidden font-mono text-[11px] text-muted sm:inline">
             needs your click
@@ -59,12 +57,12 @@ export function ConfirmCard() {
           <StatusTag status="next" />
         </p>
       </div>
-      <p className="mt-2 text-lg font-semibold tracking-[-0.02em] text-ink">Share 2 keys</p>
-      <dl className="mt-3 divide-y divide-line rounded-2xl border border-line">
+      <p className="mt-1.5 text-base font-semibold tracking-[-0.01em] text-ink">Share 2 keys</p>
+      <dl className="mt-3 divide-y divide-line border-y border-line">
         {rows.map(([label, value]) => (
           <div
             key={label}
-            className="grid grid-cols-[5.5rem_1fr] gap-3 px-3.5 py-2.5 text-sm sm:grid-cols-[6.5rem_1fr]"
+            className="grid grid-cols-[5.5rem_1fr] gap-3 py-2.5 text-sm sm:grid-cols-[6.5rem_1fr]"
           >
             <dt className="text-muted">{label}</dt>
             <dd className="min-w-0 font-mono text-[12.5px] break-words whitespace-pre-line text-ink">
@@ -84,20 +82,20 @@ export function ConfirmCard() {
             ref={cancelRef}
             type="button"
             onClick={() => choose('cancelled')}
-            className="rounded-full bg-paper px-4 py-2 text-sm text-ink ring-1 ring-line transition-colors duration-300 hover:bg-base"
+            className="h-9 rounded-full bg-paper px-4 text-sm text-ink ring-1 ring-line transition-colors duration-300 hover:bg-base"
           >
             Cancel
           </button>
           <button
             type="button"
             onClick={() => choose('sent')}
-            className="rounded-full bg-ink px-4 py-2 text-sm text-paper transition-colors duration-300 hover:bg-ink/90"
+            className="h-9 rounded-full bg-ink px-4 text-sm text-paper transition-colors duration-300 hover:bg-ink/90"
           >
             Send link
           </button>
         </div>
       ) : (
-        <div className="confirm-status mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-base px-3.5 py-3">
+        <div className="confirm-status mt-4 flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm text-ink" aria-hidden>
             {RESULT[outcome]}
           </p>
@@ -105,7 +103,7 @@ export function ConfirmCard() {
             ref={resetRef}
             type="button"
             onClick={() => choose('pending')}
-            className="text-sm font-medium text-ink underline decoration-line decoration-2 underline-offset-4 hover:decoration-signal"
+            className="text-sm font-medium text-ink underline decoration-line underline-offset-4 hover:decoration-ink"
           >
             Show the card again
           </button>

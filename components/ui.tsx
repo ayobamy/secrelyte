@@ -38,7 +38,7 @@ export function ArrowDot() {
   return (
     <span
       aria-hidden
-      className={`nudge grid h-8 w-8 shrink-0 place-items-center rounded-full bg-signal text-sm font-semibold text-ink transition-transform ${EASE} group-hover:translate-x-0.5`}
+      className={`grid h-8 w-8 shrink-0 place-items-center rounded-full bg-signal text-sm font-semibold text-ink transition-transform ${EASE} group-hover:translate-x-0.5`}
     >
       →
     </span>

@@ -34,7 +34,7 @@ export function PreviewButton({ label, response, hint, tone = 'ink' }: PreviewBu
       <button
         type="button"
         onClick={() => setPressed(true)}
-        className={`h-8 shrink-0 rounded-full px-3.5 text-[13px] transition-colors duration-300 ${toneClass}`}
+        className={`h-8 shrink-0 rounded-full px-3.5 text-sm transition-colors duration-300 ${toneClass}`}
       >
         {label}
       </button>

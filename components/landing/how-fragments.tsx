@@ -15,18 +15,6 @@ const PRODUCTS = [
   { name: 'Resend', env: 'production', keys: 1, active: false },
 ] as const;
 
-/** The Hide control as drawn in the static Reveal illustration; the hero card is the real one. */
-function FauxButton({ children }: { children: string }) {
-  return (
-    <span
-      aria-hidden
-      className="inline-flex h-8 shrink-0 items-center rounded-full bg-paper px-3.5 text-[13px] text-ink ring-1 ring-line"
-    >
-      {children}
-    </span>
-  );
-}
-
 export function PickFragment() {
   return (
     <div className="space-y-3">
@@ -79,17 +67,14 @@ export function RevealFragment() {
             {DEMO_SECRET}
           </p>
           <span aria-hidden className="shrink-0 text-exposed-ink">
-            <CountdownRing ratio={0.7} label="" size={22} />
+            <CountdownRing ratio={1} label="" size={20} />
           </span>
         </div>
       </div>
-      <div className="mt-3 flex items-center justify-between gap-3">
-        <p className="text-xs leading-5 text-muted">
-          Plaintext on screen. Masks again in{' '}
-          <span className="font-mono text-exposed-ink">21s</span>
-        </p>
-        <FauxButton>Hide now</FauxButton>
-      </div>
+      <p className="mt-3 text-xs leading-5 text-muted">
+        Plaintext on screen, with a visible countdown. At{' '}
+        <span className="font-mono text-exposed-ink">30s</span> it masks itself again.
+      </p>
       <div className="mt-4 flex items-center justify-between gap-3 border-t border-line pt-3">
         <p className="font-mono text-[12.5px] text-muted">STRIPE_WEBHOOK_SECRET</p>
         <p className="flex items-center gap-2">
@@ -117,12 +102,9 @@ export function SendFragment() {
         <StatusTag status="next" />
       </div>
       <p className="mt-1 font-mono text-[11.5px] text-muted">Stripe · {DEMO_KEY_NAME}</p>
-      <dl className="mt-4 divide-y divide-line rounded-2xl border border-line">
+      <dl className="mt-4 divide-y divide-line border-y border-line">
         {rows.map(([label, value]) => (
-          <div
-            key={label}
-            className="flex items-center justify-between gap-4 px-3.5 py-2.5 text-sm"
-          >
+          <div key={label} className="flex items-center justify-between gap-4 py-2.5 text-sm">
             <dt className="text-muted">{label}</dt>
             <dd className="text-right text-ink">{value}</dd>
           </div>
@@ -164,13 +146,13 @@ export function WatchFragment() {
           <span className="block text-xs text-muted">22 hours ago · 24-hour expiry</span>
         </li>
       </ol>
-      <div className="mt-4 rounded-2xl border border-line px-3.5 py-3">
+      <div className="mt-4 border-t border-line pt-3">
         <div className="flex items-center justify-between gap-3 text-sm">
           <span className="text-muted">Expires in</span>
-          <span className="font-mono text-signal-ink">1h 52m</span>
+          <span className="font-mono text-ink">1h 52m</span>
         </div>
         <div aria-hidden className="mt-2 h-1 overflow-hidden rounded-full bg-line">
-          <div className="h-full w-[8%] rounded-full bg-signal" />
+          <div className="h-full w-[8%] rounded-full bg-ink" />
         </div>
       </div>
       <PreviewButton
