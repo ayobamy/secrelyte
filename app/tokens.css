@@ -27,4 +27,41 @@
   --elev-lift: 0 1px 2px rgb(14 17 22 / 0.05), 0 28px 70px -28px rgb(14 17 22 / 0.24);
   --elev-inset-top: inset 0 1px 0 rgb(255 255 255 / 0.85);
   --elev-inset-field: inset 0 1px 2px rgb(14 17 22 / 0.04);
+
+  /*
+   * Landing palette: the public page is dark. Near-black, not pure black, with three greys
+   * plus white for text, surface steps for depth and white hairlines at low alpha. Contrast
+   * is pinned in lib/brand/contrast.test.ts: the faintest text tone clears 4.5:1 on every
+   * landing surface.
+   */
+  --l-canvas: #08090b;
+  --l-inset: #0b0c0e;
+  --l-raised: #101114;
+  --l-raised-2: #16171b;
+  --l-line: rgb(255 255 255 / 0.08);
+  --l-line-strong: rgb(255 255 255 / 0.14);
+  --l-text: #f4f5f6;
+  --l-text-2: #a3a7ae;
+  --l-text-3: #868a92;
+  --l-sealed: #4cc38a;
+  --l-exposed: #ff7a70;
+}
+
+/*
+ * The landing page remaps the brand tokens to its dark palette, so the shared surfaces
+ * (labels, pills, the value box, the countdown ring) read correctly there without a single
+ * change to the app screens, which never sit inside .landing.
+ */
+.landing {
+  --base: var(--l-canvas);
+  --paper: var(--l-raised);
+  --ink: var(--l-text);
+  --muted: var(--l-text-2);
+  --line: var(--l-line);
+  --sealed-ink: var(--l-sealed);
+  --exposed-ink: var(--l-exposed);
+  --signal-ink: var(--signal);
+  --elev-card: none;
+  --elev-lift: none;
+  --elev-inset-top: none;
 }

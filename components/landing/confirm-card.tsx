@@ -49,9 +49,9 @@ export function ConfirmCard() {
   return (
     <div className="chip-card p-4 sm:p-5">
       <div className="flex items-center justify-between gap-3">
-        <p className="text-xs text-muted">Proposed action</p>
+        <p className="text-[13px] text-faint">Proposed action</p>
         <p className="flex items-center gap-3">
-          <span className="hidden font-mono text-[11px] text-muted sm:inline">
+          <span className="hidden font-mono text-[12px] text-muted sm:inline">
             needs your click
           </span>
           <StatusTag status="next" />
@@ -65,7 +65,7 @@ export function ConfirmCard() {
             className="grid grid-cols-[5.5rem_1fr] gap-3 py-2.5 text-sm sm:grid-cols-[6.5rem_1fr]"
           >
             <dt className="text-muted">{label}</dt>
-            <dd className="min-w-0 font-mono text-[12.5px] break-words whitespace-pre-line text-ink">
+            <dd className="min-w-0 font-mono text-[13px] break-words whitespace-pre-line text-ink">
               {value}
             </dd>
           </div>

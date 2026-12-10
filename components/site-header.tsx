@@ -112,6 +112,67 @@ function AuthNav({ link }: { link: NonNullable<SiteHeaderProps['authLink']> }) {
   );
 }
 
+/**
+ * The landing page's bar, on its dark palette: a heavier mark and wordmark, the section links
+ * and both actions. Under md the section links drop to a second row inside the same sticky
+ * bar, so a phone reaches every section without a menu.
+ */
+function LandingHeader() {
+  const sectionLink = `rounded-md px-2.5 py-1.5 text-muted transition-colors ${ease} hover:text-ink`;
+  return (
+    <header className="sticky top-0 z-20 border-b border-line bg-canvas/80 backdrop-blur-xl">
+      <a
+        href="#content"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-6 focus:z-30 focus:rounded-md focus:bg-raised focus:px-3 focus:py-2 focus:text-sm"
+      >
+        Skip to content
+      </a>
+      <div className="wrap flex h-16 items-center justify-between gap-2">
+        <Link
+          prefetch
+          href="/"
+          className="-ml-1 flex shrink-0 items-center gap-2.5 rounded-md px-1 py-1 text-ink no-underline"
+        >
+          <Mark size={26} weight={2.7} />
+          <span className="text-[1.0625rem] font-semibold tracking-[-0.02em]">Secrelyte</span>
+        </Link>
+        <nav aria-label="Primary" className="flex items-center gap-1 text-sm">
+          <ul className="mr-3 hidden items-center gap-1 md:flex">
+            {MARKETING_SECTIONS.map((item) => (
+              <li key={item.href}>
+                <Link prefetch href={item.href} className={sectionLink}>
+                  {item.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <Link prefetch href="/login" className={`${sectionLink} whitespace-nowrap`}>
+            Unlock
+          </Link>
+          <Link
+            prefetch
+            href="/signup"
+            className={`ml-1.5 inline-flex h-8 items-center rounded-full bg-signal px-3.5 text-[13px] font-medium whitespace-nowrap text-canvas no-underline transition-[filter] ${ease} hover:brightness-110`}
+          >
+            Create a vault
+          </Link>
+        </nav>
+      </div>
+      <nav aria-label="Sections" className="border-t border-line md:hidden">
+        <ul className="wrap flex h-10 items-center justify-between text-[13px]">
+          {MARKETING_SECTIONS.map((item) => (
+            <li key={item.href}>
+              <Link prefetch href={item.href} className={`${sectionLink} -mx-2.5 block`}>
+                {item.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </header>
+  );
+}
+
 function HeaderNav({ variant, current, authLink }: SiteHeaderProps) {
   if (variant === 'app') return <AppNav current={current} />;
   if (variant === 'auth') return authLink ? <AuthNav link={authLink} /> : null;
@@ -134,27 +195,7 @@ export function SiteHeader({
     </>
   );
   if (variant === 'marketing' && !solid) {
-    // The landing page: a flat bar on the page's content width, one hairline under it.
-    return (
-      <header className="sticky top-0 z-20 border-b border-line bg-base/85 backdrop-blur-md">
-        <a
-          href="#content"
-          className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-6 focus:z-30 focus:bg-paper focus:px-3 focus:py-2 focus:text-sm"
-        >
-          Skip to content
-        </a>
-        <div className="mx-auto flex h-16 w-full max-w-[76rem] items-center justify-between gap-2 px-4 sm:px-8">
-          <Link
-            prefetch
-            href="/"
-            className="flex shrink-0 items-center gap-2 rounded-full py-1 pr-2 pl-1 text-ink no-underline"
-          >
-            {brand}
-          </Link>
-          <MarketingNav />
-        </div>
-      </header>
-    );
+    return <LandingHeader />;
   }
   return (
     // Sticky on the long landing page and the open vault, where Lock has to stay in reach. The

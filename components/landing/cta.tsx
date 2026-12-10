@@ -1,22 +1,28 @@
 import Link from 'next/link';
 
-const ease = 'duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]';
+const ease = 'duration-200 ease-[cubic-bezier(0.32,0.72,0,1)]';
 
-/** The primary call to action. The only place amber appears outside a section's one accent. */
-export function PrimaryLink({ href, children }: { href: '/signup'; children: string }) {
+/**
+ * The primary call to action, solid amber: with focus rings, the only amber on the page
+ * outside one accent per section.
+ */
+export function PrimaryLink({
+  href,
+  children,
+  size = 'md',
+}: {
+  href: '/signup';
+  children: string;
+  size?: 'sm' | 'md';
+}) {
+  const box = size === 'sm' ? 'h-8 px-3.5 text-[13px]' : 'h-10 px-5 text-sm';
   return (
     <Link
       prefetch
       href={href}
-      className={`group inline-flex h-11 items-center justify-center gap-2.5 rounded-full bg-ink pr-1.5 pl-5 text-sm font-medium whitespace-nowrap text-paper no-underline transition-[transform,background-color] ${ease} hover:bg-ink/90 active:scale-[0.98]`}
+      className={`inline-flex items-center justify-center rounded-full bg-signal font-medium whitespace-nowrap text-canvas no-underline transition-[transform,filter] ${ease} hover:brightness-110 active:scale-[0.98] ${box}`}
     >
       {children}
-      <span
-        aria-hidden
-        className={`grid h-8 w-8 place-items-center rounded-full bg-signal text-sm font-semibold text-ink transition-transform ${ease} group-hover:translate-x-0.5`}
-      >
-        →
-      </span>
     </Link>
   );
 }
@@ -26,7 +32,7 @@ export function SecondaryLink({ href, children }: { href: string; children: stri
     <Link
       prefetch
       href={href}
-      className={`inline-flex h-11 items-center justify-center rounded-full bg-paper px-5 text-sm whitespace-nowrap text-ink no-underline ring-1 ring-line transition-colors ${ease} hover:bg-base`}
+      className={`inline-flex h-10 items-center justify-center gap-2 rounded-full bg-raised px-5 text-sm font-medium whitespace-nowrap text-ink no-underline ring-1 ring-line-strong transition-colors ${ease} hover:bg-line-strong`}
     >
       {children}
     </Link>

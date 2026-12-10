@@ -11,6 +11,20 @@ export const BRAND_SWATCHES = {
   exposedInk: '#B42318',
 } as const;
 
+/** The landing page's dark palette, mirrored from the --l-* tokens in app/tokens.css. */
+export const LANDING_SWATCHES = {
+  canvas: '#08090B',
+  inset: '#0B0C0E',
+  raised: '#101114',
+  raised2: '#16171B',
+  text: '#F4F5F6',
+  text2: '#A3A7AE',
+  text3: '#868A92',
+  sealed: '#4CC38A',
+  exposed: '#FF7A70',
+  signal: '#F5B32E',
+} as const;
+
 function channel(value: number): number {
   const c = value / 255;
   return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;

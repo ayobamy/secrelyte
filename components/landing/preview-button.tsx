@@ -22,7 +22,7 @@ export function PreviewButton({ label, response, hint, tone = 'ink' }: PreviewBu
       : 'bg-ink text-paper hover:bg-ink/90';
   return (
     <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-      <p className="stack-swap min-w-0 flex-1 text-xs leading-5 text-muted">
+      <p className="preview-hint stack-swap min-w-0 flex-1 text-xs leading-5 text-muted">
         <span className={pressed ? 'invisible' : undefined}>{hint}</span>
         <span aria-hidden className={pressed ? 'text-ink' : 'invisible'}>
           {response}

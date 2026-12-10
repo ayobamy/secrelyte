@@ -316,6 +316,31 @@ for (const width of [390, 360]) {
   });
 }
 
+test('the landing is dark and the app screens stay light', async ({ page }) => {
+  await page.goto('/');
+  // --l-canvas, applied only under .landing.
+  await expect(page.locator('.landing')).toHaveCSS('background-color', 'rgb(8, 9, 11)');
+  await page.goto('/login');
+  await expect(page.locator('.landing')).toHaveCount(0);
+  // --base, the light page every app screen sits on.
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(252, 252, 253)');
+});
+
+test('the mobile header reaches every section', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await gotoHome(page);
+  const sections = page.getByRole('banner').getByRole('navigation', { name: 'Sections' });
+  for (const [label, href] of [
+    ['How it works', '/#how'],
+    ['Security', '/#guarantee'],
+    ['Limits', '/#limits'],
+    ['FAQ', '/#faq'],
+  ] as const) {
+    await expect(sections.getByRole('link', { name: label })).toBeVisible();
+    await expect(sections.getByRole('link', { name: label })).toHaveAttribute('href', href);
+  }
+});
+
 test('Escape hides a revealed value', async ({ page }) => {
   await gotoHome(page);
   const preview = page.getByRole('figure', { name: /working preview/ });

@@ -14,6 +14,12 @@
   --color-exposed: var(--exposed);
   --color-exposed-ink: var(--exposed-ink);
   --color-paper: var(--paper);
+  /* Landing-only tones: the faintest text grey and the raised and inset surface steps. */
+  --color-canvas: var(--l-canvas);
+  --color-faint: var(--l-text-3);
+  --color-raised: var(--l-raised-2);
+  --color-inset: var(--l-inset);
+  --color-line-strong: var(--l-line-strong);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
   --shadow-pill: var(--elev-pill);

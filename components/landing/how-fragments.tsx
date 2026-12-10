@@ -34,7 +34,7 @@ export function PickFragment() {
                 <span className={p.active ? 'font-semibold text-ink' : 'text-ink'}>{p.name}</span>
                 <span className="pill">{p.env}</span>
               </p>
-              <p className="shrink-0 font-mono text-[11px] text-muted max-[400px]:hidden">
+              <p className="shrink-0 font-mono text-[12px] text-muted max-[400px]:hidden">
                 {p.keys} {p.keys === 1 ? 'key' : 'keys'}
               </p>
             </li>
@@ -42,8 +42,8 @@ export function PickFragment() {
         </ul>
         <div className="border-t border-line bg-base px-4 py-3">
           <p className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-            <span className="font-mono text-[12.5px] font-medium text-ink">{DEMO_KEY_NAME}</span>
-            <span className="flex min-w-0 items-center gap-1.5 font-mono text-[11px] text-sealed-ink">
+            <span className="font-mono text-[13px] font-medium text-ink">{DEMO_KEY_NAME}</span>
+            <span className="flex min-w-0 items-center gap-1.5 font-mono text-[12px] text-sealed-ink">
               <span aria-hidden className="sealed-dot shrink-0" />
               ciphertext until revealed
             </span>
@@ -58,8 +58,8 @@ export function RevealFragment() {
   return (
     <div className="chip-card p-4">
       <div className="flex items-center justify-between gap-3">
-        <p className="font-mono text-[12.5px] font-medium text-ink">{DEMO_KEY_NAME}</p>
-        <p className="font-mono text-[11px] text-muted">v3</p>
+        <p className="font-mono text-[13px] font-medium text-ink">{DEMO_KEY_NAME}</p>
+        <p className="font-mono text-[12px] text-muted">v3</p>
       </div>
       <div className="value-box mt-3 px-3.5 py-3" data-state="revealed">
         <div className="flex h-7 items-center justify-between gap-3">
@@ -71,12 +71,12 @@ export function RevealFragment() {
           </span>
         </div>
       </div>
-      <p className="mt-3 text-xs leading-5 text-muted">
+      <p className="mt-3 text-sm leading-6 text-muted">
         Plaintext on screen, with a visible countdown. At{' '}
         <span className="font-mono text-exposed-ink">30s</span> it masks itself again.
       </p>
       <div className="mt-4 flex items-center justify-between gap-3 border-t border-line pt-3">
-        <p className="font-mono text-[12.5px] text-muted">STRIPE_WEBHOOK_SECRET</p>
+        <p className="font-mono text-[13px] text-muted">STRIPE_WEBHOOK_SECRET</p>
         <p className="flex items-center gap-2">
           <span className="sr-only">Masked</span>
           <span aria-hidden className="sealed-dots font-mono text-[13px] tracking-[0.16em]">
@@ -101,7 +101,7 @@ export function SendFragment() {
         <p className="text-sm font-semibold text-ink">New share link</p>
         <StatusTag status="next" />
       </div>
-      <p className="mt-1 font-mono text-[11.5px] text-muted">Stripe · {DEMO_KEY_NAME}</p>
+      <p className="mt-1 font-mono text-[12px] text-muted">Stripe · {DEMO_KEY_NAME}</p>
       <dl className="mt-4 divide-y divide-line border-y border-line">
         {rows.map(([label, value]) => (
           <div key={label} className="flex items-center justify-between gap-4 py-2.5 text-sm">
@@ -135,7 +135,7 @@ export function WatchFragment() {
             className="absolute top-1.5 -left-[1.3rem] h-2 w-2 rounded-full bg-ink ring-4 ring-paper"
           />
           Opened, code verified
-          <span className="block text-xs text-muted">2 minutes ago · 1 of 3 views used</span>
+          <span className="block text-[13px] text-faint">2 minutes ago · 1 of 3 views used</span>
         </li>
         <li className="relative text-sm text-ink">
           <span
@@ -143,7 +143,7 @@ export function WatchFragment() {
             className="absolute top-1.5 -left-[1.3rem] h-2 w-2 rounded-full bg-line ring-4 ring-paper"
           />
           Link created
-          <span className="block text-xs text-muted">22 hours ago · 24-hour expiry</span>
+          <span className="block text-[13px] text-faint">22 hours ago · 24-hour expiry</span>
         </li>
       </ol>
       <div className="mt-4 border-t border-line pt-3">

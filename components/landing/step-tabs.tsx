@@ -11,9 +11,9 @@ type StepTabsProps = {
 
 /**
  * WAI-ARIA tabs with automatic activation (panels are static and cheap to show), a roving
- * tabindex, and arrow, Home and End keys. Panels are rendered on the server and only toggled
- * here, so the content is in the HTML before any JS runs. Panels hold no focusable controls,
- * so each panel takes focus itself, per the APG tabs pattern.
+ * tabindex, and arrow, Home and End keys. The tabs run across the top of one frame; both arrow
+ * axes move between them, so the vertical keys a reader may try still work. Panels are
+ * rendered on the server and only toggled here, so the content is in the HTML before any JS.
  *
  * All panels share one grid cell (.tab-stack), so the box is always as tall as the tallest
  * panel and switching never moves the page. Inactive panels are visibility:hidden, which also
@@ -47,15 +47,12 @@ export function StepTabs({ steps, panels }: StepTabsProps) {
   }
 
   return (
-    <div
-      data-reveal
-      className="frame mt-12 grid grid-cols-1 overflow-hidden lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]"
-    >
+    <div data-reveal className="frame mt-14 overflow-hidden">
       <div
         role="tablist"
         aria-label="How it works, step by step"
-        aria-orientation="vertical"
-        className="flex flex-col border-b border-line lg:border-r lg:border-b-0"
+        aria-orientation="horizontal"
+        className="hairline-grid grid grid-cols-2 gap-px border-b border-line lg:grid-cols-4"
       >
         {steps.map((step, i) => {
           const selected = i === active;
@@ -73,53 +70,51 @@ export function StepTabs({ steps, panels }: StepTabsProps) {
               tabIndex={selected ? 0 : -1}
               onClick={() => setActive(i)}
               onKeyDown={(event) => onKeyDown(event, i)}
-              className="step-tab relative block w-full flex-1 border-b border-line px-5 py-5 text-left last:border-b-0 sm:px-8"
+              className="step-tab relative flex min-w-0 items-center gap-2.5 bg-paper px-4 py-4 text-left focus-visible:outline-offset-[-3px] sm:gap-3 sm:px-6"
             >
-              <span className="flex items-center gap-4">
-                <span className="font-mono text-xs text-muted">{step.n}.</span>
-                <span className="step-name text-xl font-medium tracking-[-0.02em] text-muted">
-                  {step.name}
-                </span>
-                <StatusTag status={step.status} className="ml-auto" />
+              <span className="hidden font-mono text-[12px] text-faint min-[420px]:inline">
+                {step.n}
               </span>
-              <span className="mt-1 block pl-9 text-sm text-muted">{step.summary}</span>
-              <span aria-hidden className="step-bar absolute top-0 left-0 h-full w-0.5 bg-signal" />
+              <span className="step-name text-[1rem] font-medium tracking-[-0.01em] text-muted">
+                {step.name}
+              </span>
+              <StatusTag status={step.status} className="ml-auto" />
+              <span aria-hidden className="step-bar absolute inset-x-0 bottom-0 h-px bg-signal" />
             </button>
           );
         })}
       </div>
 
-      <div className="flex min-w-0 flex-col">
-        <div className="tab-stack flex-1">
-          {steps.map((step, i) => (
-            <div
-              key={step.id}
-              role="tabpanel"
-              id={`how-panel-${step.id}`}
-              aria-labelledby={`how-tab-${step.id}`}
-              data-active={i === active}
-              tabIndex={0}
-              className="focus-visible:outline-offset-[-4px]"
-            >
-              {panels[i]}
-            </div>
-          ))}
-        </div>
-        <div className="flex items-center justify-between gap-3 border-t border-line px-5 py-3.5 sm:px-8">
-          <p className="font-mono text-xs text-muted">
-            Step {steps[active].n} of {String(steps.length).padStart(2, '0')}
-          </p>
-          <button
-            type="button"
-            onClick={() => setActive((active + 1) % steps.length)}
-            className="inline-flex h-9 items-center gap-2 rounded-full px-4 text-sm text-ink ring-1 ring-line transition-colors duration-300 hover:bg-base"
+      <div className="tab-stack">
+        {steps.map((step, i) => (
+          <div
+            key={step.id}
+            role="tabpanel"
+            id={`how-panel-${step.id}`}
+            aria-labelledby={`how-tab-${step.id}`}
+            data-active={i === active}
+            tabIndex={0}
+            className="focus-visible:outline-offset-[-4px]"
           >
-            {active === steps.length - 1
-              ? `Back to ${steps[0].name}`
-              : `Continue to ${steps[active + 1].name}`}
-            <span aria-hidden>→</span>
-          </button>
-        </div>
+            {panels[i]}
+          </div>
+        ))}
+      </div>
+
+      <div className="flex items-center justify-between gap-3 border-t border-line px-4 py-3 sm:px-6">
+        <p className="font-mono text-[12px] text-faint">
+          Step {steps[active].n} of {String(steps.length).padStart(2, '0')}
+        </p>
+        <button
+          type="button"
+          onClick={() => setActive((active + 1) % steps.length)}
+          className="inline-flex h-8 items-center gap-2 rounded-full px-3.5 text-[13px] font-medium text-ink ring-1 ring-line-strong transition-colors duration-200 hover:bg-raised"
+        >
+          {active === steps.length - 1
+            ? `Back to ${steps[0].name}`
+            : `Continue to ${steps[active + 1].name}`}
+          <span aria-hidden>→</span>
+        </button>
       </div>
     </div>
   );

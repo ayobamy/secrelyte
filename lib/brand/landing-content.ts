@@ -4,7 +4,8 @@
  * it is designed and not shipped, and the page must say so wherever it appears.
  *
  * The only factual claims allowed here are the ones in the security docs: the threat model
- * (section 7), the security promises, ADR-0004, and the PRD problem statement for the pain.
+ * (section 7), the security promises and ADR-0004. Each section says its point in a two-tone
+ * heading and at most two lines of body; the product visual carries the rest.
  */
 
 export type Status = 'live' | 'next';
@@ -42,59 +43,19 @@ export const LIVE_STRIP = [
 ] as const;
 
 /**
- * Section headings are two-tone: an ink title, then a muted continuation in the same line.
- * No eyebrow labels.
+ * Section headings are two-tone: a white title, then a muted continuation in the same
+ * sentence. No eyebrow labels.
  */
-export const PAIN = {
-  title: 'Keys leak through the shortcuts, not through broken math.',
-  continuation: 'Getting a key out is slow. Handing it over is worse.',
-  cards: [
-    {
-      n: '01',
-      tag: 'Retrieval',
-      title: 'Five interactions for one string.',
-      body: 'Open the app, find the vault, find the item, find the field, copy. For a string you needed four seconds ago.',
-      steps: ['Open the app', 'Find the vault', 'Find the item', 'Find the field', 'Copy'],
-    },
-    {
-      n: '02',
-      tag: 'Handoff',
-      title: 'So the key goes into Slack.',
-      body: 'Or email, or WhatsApp. Plaintext, permanent, in a channel with unclear retention and a search index.',
-      channels: ['Slack', 'Email', 'WhatsApp'],
-    },
-    {
-      n: '03',
-      tag: 'Secure links',
-      title: 'The safe path has six steps.',
-      body: 'Pick an expiry, set a password, choose a view limit, copy, paste, send the password separately. Under time pressure, people skip it.',
-      settings: ['Expiry', 'Password', 'View limit', 'Copy', 'Paste', 'Send password separately'],
-    },
-  ],
-  patternLabel: 'The pattern',
-  timelineLabel: 'The same key, later',
-  timeline: [
-    { when: 'Week 1', what: 'Pasted into a DM', tone: 'plain' },
-    { when: 'Month 3', what: 'The engagement ends', tone: 'plain' },
-    { when: 'Year 2', what: 'Still live. Still in search.', tone: 'exposed' },
-  ],
-  statement:
-    'The secure path is slower than the insecure one. So the credential outlives the engagement by years, and nobody remembers it is there.',
-} as const;
-
 export const GUARANTEE = {
   title: 'Your password stays in the browser.',
-  continuation:
-    'So we started from the other end: a server that gets ciphertext and holds no key to open it.',
+  continuation: 'The server holds no key to open it.',
   lit: 'This browser',
-  litNote: 'in the light',
   dark: 'Our server',
-  darkNote: 'in the dark',
   holds: 'What it holds',
   canDo: 'What it can do with it',
   verdict: 'Nothing. It has no key.',
   alsoStored:
-    'It also receives a login key in place of your password, and it stores product and key names, readable.',
+    'It also receives a login key in place of your password, and stores product and key names, readable.',
   steps: [
     { id: 'password', zone: 'browser', title: 'Password', detail: 'Typed here. Never sent.' },
     {
@@ -137,15 +98,13 @@ export type HowStep = {
   name: string;
   status: Status;
   capability: Capability;
-  summary: string;
   title: string;
   body: string;
 };
 
 export const HOW = {
   title: 'Pick. Reveal. Send. Watch.',
-  continuation:
-    'Two of these ship today. Two are next, and they are labelled that way everywhere on this page.',
+  continuation: 'Two ship today. Two are next, and say so.',
   steps: [
     {
       id: 'pick',
@@ -153,9 +112,8 @@ export const HOW = {
       name: 'Pick',
       status: 'live',
       capability: 'client-side-encryption',
-      summary: 'Pick the product and the key.',
       title: 'Name the product, pick the key.',
-      body: 'Your vault lists products and key names. Values stay as ciphertext until you ask to see one. Asking Claude in plain language is Next.',
+      body: 'Your vault lists products and key names. Values stay ciphertext until you ask to see one.',
     },
     {
       id: 'reveal',
@@ -163,9 +121,8 @@ export const HOW = {
       name: 'Reveal',
       status: 'live',
       capability: 'masked-reveal',
-      summary: 'One value, 30 seconds.',
       title: 'One value at a time, for 30 seconds.',
-      body: 'Reveal decrypts on your device and shows the value with a visible countdown. At 30 seconds it masks itself again.',
+      body: 'Reveal decrypts on your device with a visible countdown. At 30 seconds it masks itself again.',
     },
     {
       id: 'send',
@@ -173,9 +130,8 @@ export const HOW = {
       name: 'Send',
       status: 'next',
       capability: 'share-links',
-      summary: 'A link that expires.',
       title: 'A link that expires, with a view limit.',
-      body: 'Share links will expire and carry a view limit. The recipient proves the inbox with a code before the link opens.',
+      body: 'Share links will expire and carry a view limit. The recipient proves the inbox with a code first.',
     },
     {
       id: 'watch',
@@ -183,9 +139,8 @@ export const HOW = {
       name: 'Watch',
       status: 'next',
       capability: 'open-notifications',
-      summary: 'Know when it opens.',
       title: 'Know when it opens. Revoke at any time.',
-      body: 'You will be notified when a link opens, and you can revoke it at any time. Revoking cannot un-see a viewed key, so rotate it.',
+      body: 'You will be notified when a link opens, and you can revoke it at any time.',
     },
   ] satisfies HowStep[],
 } as const;
@@ -195,34 +150,20 @@ export const CLAUDE = {
   capability: 'claude-interface' as Capability,
   title: 'Ask in plain language.',
   continuation: 'Claude will see names, never values.',
-  lead: 'This part is Next, not live. When it ships, Claude routes your request and proposes an action. A card shows exactly what will happen, and nothing runs until you confirm it.',
+  lead: 'This part is Next, not live. When it ships, Claude proposes each action as a card, and nothing runs until you confirm it.',
   request: 'send the stripe keys to dana@agency.com for 24 hours',
   recipient: 'dana@agency.com',
   keys: ['STRIPE_SECRET_KEY', 'STRIPE_WEBHOOK_SECRET'],
-  principles: [
-    {
-      title: 'Routes, never reads.',
-      body: 'Claude will see product and key names, like Stripe and STRIPE_SECRET_KEY. It will never receive a value.',
-    },
-    {
-      title: 'Proposes. You confirm.',
-      body: 'Every action will arrive as a card with the exact keys and the full recipient address. Only your click runs it.',
-    },
-    {
-      title: 'A wrong guess is a card you decline.',
-      body: 'The model can misread what you meant. The card will show the exact keys and recipient before anything runs, so you can catch a misread and cancel it.',
-    },
-  ],
 } as const;
 
 export const EVIDENCE = {
   title: 'The guarantee is tested, not promised.',
-  continuation: 'Four checks stand behind it. Each one runs in CI or ships with every page.',
+  continuation: 'Four checks, in CI or on every page.',
   cards: [
     {
       tag: 'End to end',
       title: 'A real browser looks for the plaintext.',
-      body: 'CI drives a full signup, store and reveal session in a real browser, then checks the outgoing requests for the plaintext secret.',
+      body: 'CI runs signup, store and reveal, then checks the outgoing requests for the secret.',
     },
     {
       tag: 'Postgres',
@@ -232,12 +173,12 @@ export const EVIDENCE = {
     {
       tag: 'Crypto module',
       title: '100% branch coverage.',
-      body: 'Every branch of the crypto module is covered, and its outputs are pinned by frozen test vectors.',
+      body: 'Its outputs are pinned by frozen test vectors.',
     },
     {
       tag: 'Content-Security-Policy',
       title: 'No third-party scripts on vault pages.',
-      body: 'A strict Content-Security-Policy decides what may run, and no third-party script runs on the pages where your secrets are decrypted.',
+      body: 'A strict policy decides what may run where secrets are decrypted.',
     },
   ],
 } as const;
@@ -251,17 +192,17 @@ export type Limit = {
 
 export const LIMITS = {
   title: 'Limits, stated.',
-  continuation: 'Zero knowledge has costs. These are ours, written down before you find them.',
+  continuation: 'Zero knowledge has costs. These are ours.',
   items: [
     {
       n: '01',
       title: 'Lose the password and the recovery kit, and the data is gone.',
-      body: 'Nobody can restore it, including us. That is why the vault opens only after you type back three randomly chosen words from your 24-word kit.',
+      body: 'Nobody can restore it, including us. So the vault opens only after you type back three randomly chosen words from the kit.',
     },
     {
       n: '02',
       title: 'A compromised device reads what you read.',
-      body: 'Malware, a keylogger or an unlocked laptop beats any vault. Ours locks after 15 minutes idle and wipes its keys from memory. That shrinks the window. It does not close it.',
+      body: 'Malware or an unlocked laptop beats any vault. Locking after 15 minutes idle shrinks the window. It does not close it.',
     },
     {
       n: '03',
@@ -271,7 +212,7 @@ export const LIMITS = {
     {
       n: '04',
       title: 'The code we serve is part of the trust.',
-      body: 'Decryption runs in your browser, in JavaScript we ship. A compromised build or dependency could read what you read. A strict Content-Security-Policy and no third-party scripts on vault pages narrow that path.',
+      body: 'Decryption runs in JavaScript we ship, so a compromised build could read what you read. A strict Content-Security-Policy narrows that path.',
     },
     {
       n: '05',
@@ -281,7 +222,7 @@ export const LIMITS = {
     {
       n: '06',
       title: 'Revoking a share will not un-see a key.',
-      body: 'If someone already viewed a key, revoking the link cannot take it back. Rotate the credential with the provider.',
+      body: 'If someone already viewed it, revoking cannot take it back. Rotate the credential with the provider.',
       status: 'next',
     },
   ] satisfies Limit[],
@@ -289,7 +230,7 @@ export const LIMITS = {
 
 export const FAQ = {
   title: 'Questions, answered plainly.',
-  continuation: 'Short answers, in plain words.',
+  continuation: 'In plain words.',
   items: [
     {
       q: 'Can Secrelyte read my secrets?',
@@ -333,5 +274,5 @@ export const FAQ = {
 export const CLOSING = {
   title: 'Your secrets, in the light.',
   continuation: 'Our server, in the dark.',
-  lead: 'Put your keys somewhere we cannot read them. Create a vault in your browser, download your recovery kit, type back three words, and it opens.',
+  lead: 'Create a vault in your browser, download your recovery kit, type back three words, and it opens.',
 } as const;

@@ -3,14 +3,36 @@
  * 'unsafe-inline' for styles: nothing on this page may use a style attribute, so states and
  * sequences live here as classes or data-attribute selectors.
  *
- * The system is deliberately small: one container (.frame: hairline border, --radius), one
- * dark band, amber only on the primary call to action and at most one accent per section.
- * No gradients, glows or endless loops. Motion sits in a no-preference block and every
- * resting style is the finished frame, so reduced motion shows the page at rest.
+ * The page is dark: app/tokens.css remaps the brand tokens under .landing, so --base is the
+ * near-black canvas, --paper the raised panel, --ink white and --line a white hairline at low
+ * alpha. Depth comes from those surface steps and hairlines, plus one soft glow behind the
+ * hero frame. One container radius. Amber on the primary call to action, focus rings and at
+ * most one accent per section. Motion sits in a no-preference block and every resting style
+ * is the finished frame, so reduced motion shows the page at rest. Nothing loops.
  */
 
-.landing section[id] {
-  scroll-margin-top: 5rem;
+/* The canvas reaches the overscroll area, and the light page's grain stays off this page. */
+html:has(.landing) {
+  background: var(--l-canvas);
+  color-scheme: dark;
+}
+
+html:has(.landing) .grain {
+  display: none;
+}
+
+.landing ::selection {
+  background: color-mix(in srgb, var(--signal) 32%, transparent);
+  color: var(--l-text);
+}
+
+.landing :focus-visible {
+  outline-color: var(--signal);
+}
+
+.landing section[id],
+.landing [id='limits'] {
+  scroll-margin-top: 6rem;
 }
 
 /* One content width for the header, every section and the footer. */
@@ -28,7 +50,7 @@
 }
 
 .section {
-  padding-top: 6rem;
+  padding-top: 6.5rem;
 }
 
 @media (min-width: 1024px) {
@@ -40,41 +62,99 @@
 /* ---------- The one container ---------- */
 
 .frame {
-  border: 1px solid var(--line);
+  border: 1px solid var(--l-line-strong);
   border-radius: var(--radius);
   background: var(--paper);
+  box-shadow: inset 0 1px 0 var(--l-line);
 }
 
-.inset {
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--base);
+/* A grid whose 1px gaps draw the dividers: the cells paint the panel, the gaps show the line. */
+.hairline-grid {
+  background: var(--line);
 }
 
-/* Shared surfaces, flattened for this page: no shadow, the one radius. */
+/* Shared surfaces, flattened for this page: no shadow, the one radius, the inset step. */
 .landing .chip-card {
+  border-color: var(--l-line-strong);
   border-radius: var(--radius);
+  background: var(--paper);
   box-shadow: none;
 }
 
+.landing .pill {
+  border-color: var(--l-line-strong);
+  background: transparent;
+}
+
 .landing .value-box {
+  border-color: var(--l-line-strong);
   border-radius: var(--radius);
+  background: var(--l-canvas);
 }
 
 .landing .value-box[data-state='revealed'] {
-  box-shadow: 0 0 0 1px var(--exposed);
+  border-color: color-mix(in srgb, var(--exposed) 70%, transparent);
+  background: color-mix(in srgb, var(--exposed) 7%, var(--l-canvas));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--exposed) 14%, transparent);
 }
 
 .landing .key-row[data-active='true'] {
-  background: var(--base);
+  background: var(--l-raised-2);
   box-shadow: inset 2px 0 0 var(--ink);
+}
+
+/* Live is a light chip, Next a dashed outline: distinct in greyscale, no state colour. */
+.landing .tag-live {
+  background: var(--l-text);
+  color: var(--l-canvas);
+}
+
+.landing .tag-live::before {
+  background: var(--l-canvas);
+  opacity: 0.55;
+}
+
+.landing .tag-next {
+  border-color: color-mix(in srgb, var(--l-text-3) 80%, transparent);
+  background: transparent;
+  color: var(--l-text-2);
 }
 
 /* ---------- Hero product frame ---------- */
 
+/* The one soft glow on the page: a low white haze behind the top of the hero frame. */
+.hero-stage {
+  position: relative;
+  isolation: isolate;
+}
+
+.hero-stage::before {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  inset: -7rem 0 auto;
+  z-index: -1;
+  height: 26rem;
+  background: radial-gradient(
+    50% 60% at 50% 40%,
+    color-mix(in srgb, var(--l-text) 7%, transparent),
+    transparent 70%
+  );
+}
+
+.app-frame {
+  overflow: hidden;
+  border: 1px solid var(--l-line-strong);
+  border-radius: var(--radius);
+  background: var(--paper);
+  box-shadow:
+    inset 0 1px 0 var(--l-line),
+    0 0 0 6px color-mix(in srgb, var(--l-text) 2.5%, transparent);
+}
+
 /*
  * The seam between this browser and our server: the hero's one amber accent. Vertical on
- * wide screens, horizontal when the columns stack.
+ * wide screens, horizontal when the columns stack. The guarantee frame reuses it.
  */
 .seam {
   position: relative;
@@ -99,10 +179,10 @@
   padding: 0.125rem 0.625rem;
   border: 1px solid var(--signal);
   border-radius: 999px;
-  background: var(--paper);
-  color: var(--ink);
+  background: var(--l-canvas);
+  color: var(--signal);
   font-family: var(--font-geist-mono), ui-monospace, monospace;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.5;
   white-space: nowrap;
   transform: translate(-50%, -50%);
@@ -112,6 +192,24 @@
   .seam-chip {
     top: 50%;
     left: 0;
+  }
+}
+
+/* In the guarantee frame the chip sits on the seam's far side: bottom edge, then right edge. */
+#guarantee .seam-chip {
+  top: auto;
+  bottom: 0;
+  left: 50%;
+  transform: translate(-50%, 50%);
+}
+
+@media (min-width: 1024px) {
+  #guarantee .seam-chip {
+    top: 50%;
+    right: 0;
+    bottom: auto;
+    left: auto;
+    transform: translate(50%, -50%);
   }
 }
 
@@ -135,39 +233,9 @@
   color: var(--sealed-ink);
 }
 
-/* ---------- Problem ---------- */
+/* ---------- The guarantee ---------- */
 
-.leak-line {
-  text-decoration: underline wavy color-mix(in srgb, var(--exposed) 70%, transparent);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 4px;
-}
-
-/* ---------- The dark band: our server, in the dark ---------- */
-
-.dark-band {
-  background: var(--ink);
-  color: var(--paper);
-}
-
-.dark-band .text-muted {
-  color: color-mix(in srgb, var(--paper) 62%, var(--ink));
-}
-
-/* The lit panel inside the band keeps the light page's tones. */
-.dark-band .lit .text-muted {
-  color: var(--muted);
-}
-
-.dark-line {
-  border-color: color-mix(in srgb, var(--paper) 14%, transparent);
-}
-
-.dark-sealed {
-  color: color-mix(in srgb, var(--sealed) 78%, var(--paper));
-}
-
-/* The browser's steps as a rail, ink on the lit panel. */
+/* The browser's steps as a rail: a node per step, a hairline between them. */
 .flow-rail > li {
   position: relative;
   padding-left: 1.75rem;
@@ -176,84 +244,60 @@
 .flow-rail > li::before {
   content: '';
   position: absolute;
-  top: 0.4375rem;
-  left: 0.25rem;
+  top: 1.1875rem;
+  left: 0.1875rem;
   width: 9px;
   height: 9px;
-  border: 1.5px solid var(--ink);
+  border: 1.5px solid var(--l-text-2);
   border-radius: 999px;
-  background: var(--paper);
+  background: var(--l-raised-2);
 }
 
 .flow-rail > li::after {
   content: '';
   position: absolute;
-  top: 1.25rem;
-  bottom: -0.875rem;
-  left: 0.5313rem;
+  top: 2rem;
+  bottom: -1.1875rem;
+  left: 0.46875rem;
   width: 1px;
-  background: var(--line);
+  background: var(--l-line-strong);
 }
 
 .flow-rail > li:last-child::after {
   display: none;
 }
 
-/* The one amber line in the band: the sealed value crossing to the server. */
-.cross-line {
-  height: 1px;
-  background: var(--signal);
-  transform-origin: left center;
-}
-
-.dark-band .seam-chip {
-  top: auto;
-  bottom: 0;
-  left: 50%;
-  transform: translate(-50%, 50%);
-}
-
-@media (min-width: 1024px) {
-  .dark-band .seam-chip {
-    top: 50%;
-    right: 0;
-    bottom: auto;
-    left: auto;
-    transform: translate(50%, -50%);
-  }
-}
-
 /* ---------- How it works ---------- */
 
-.step-tab {
-  transition: background-color 300ms var(--ease);
+/* Preview-button hints read as body here; the share preview keeps its own smaller size. */
+.landing .preview-hint {
+  font-size: 14px;
 }
 
 .step-tab:hover {
-  background: var(--base);
+  background: var(--l-raised-2);
 }
 
 .step-tab[aria-selected='true'] {
-  background: var(--base);
+  background: var(--l-raised-2);
 }
 
 .step-tab[aria-selected='true'] .step-name {
   color: var(--ink);
 }
 
-/* The section's amber accent: the selected step's edge. */
+/* The section's amber accent: the selected step's underline. */
 .step-bar {
-  transform: scaleY(0);
-  transform-origin: top center;
-  transition: transform 400ms var(--ease);
+  transform: scaleX(0);
+  transform-origin: left center;
 }
 
 .step-tab[aria-selected='true'] .step-bar {
-  transform: scaleY(1);
+  transform: scaleX(1);
 }
 
 .dashed-box {
-  border: 1px dashed color-mix(in srgb, var(--muted) 55%, transparent);
+  border: 1px dashed color-mix(in srgb, var(--l-text-3) 60%, transparent);
   border-radius: var(--radius);
 }
 
@@ -277,8 +321,8 @@
 
 .code-plain {
   font-family: var(--font-geist-mono), ui-monospace, monospace;
-  font-size: 12px;
-  line-height: 1.75;
+  font-size: 13px;
+  line-height: 1.8;
 }
 
 /* ---------- FAQ ---------- */
@@ -290,10 +334,6 @@
 
 .faq-item summary::-webkit-details-marker {
   display: none;
-}
-
-.faq-icon {
-  transition: transform 300ms var(--ease);
 }
 
 .faq-item[open] .faq-icon {
@@ -342,13 +382,20 @@
     animation: badge-land 360ms var(--ease) 2120ms both;
   }
 
-  /* The band: the amber line carries the sealed value to the seam when the panel arrives. */
-  .cross-line {
-    transition: transform 800ms var(--ease) 250ms;
+  /*
+   * State transitions live here, not on the base rules: the global reduced-motion rule is a
+   * universal selector, and any class rule outside this block would outrank it.
+   */
+  .step-tab {
+    transition: background-color 200ms var(--ease);
   }
 
-  .motion-ready [data-reveal]:not([data-shown]) .cross-line {
-    transform: scaleX(0);
+  .step-bar {
+    transition: transform 400ms var(--ease);
+  }
+
+  .faq-icon {
+    transition: transform 300ms var(--ease);
   }
 
   .tab-stack > [role='tabpanel'] {

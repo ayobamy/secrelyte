@@ -1,5 +1,6 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { BRAND_SWATCHES, contrastRatio } from './contrast';
+import { BRAND_SWATCHES, LANDING_SWATCHES, contrastRatio } from './contrast';
 
 describe('brand text contrast', () => {
   it('keeps body and status inks at WCAG AA on the light base', () => {
@@ -16,5 +17,50 @@ describe('brand text contrast', () => {
     expect(contrastRatio(signal, paper)).toBeLessThan(4.5);
     expect(contrastRatio(sealed, paper)).toBeLessThan(4.5);
     expect(contrastRatio(exposed, paper)).toBeLessThan(4.5);
+  });
+});
+
+describe('landing (dark) text contrast', () => {
+  const surfaces = ['canvas', 'inset', 'raised', 'raised2'] as const;
+  const tones = ['text', 'text2', 'text3', 'sealed', 'exposed', 'signal'] as const;
+
+  it('keeps every text tone at WCAG AA on every landing surface', () => {
+    const failures = surfaces.flatMap((surface) =>
+      tones
+        .map((tone) => ({
+          pair: `${tone} on ${surface}`,
+          ratio: contrastRatio(LANDING_SWATCHES[tone], LANDING_SWATCHES[surface]),
+        }))
+        .filter(({ ratio }) => ratio < 4.5),
+    );
+    expect(failures).toEqual([]);
+  });
+
+  it('keeps the primary button label readable on amber', () => {
+    expect(contrastRatio(LANDING_SWATCHES.canvas, LANDING_SWATCHES.signal)).toBeGreaterThanOrEqual(
+      4.5,
+    );
+  });
+
+  it('mirrors the landing tokens in app/tokens.css exactly', () => {
+    const css = readFileSync('app/tokens.css', 'utf8');
+    const token: Record<keyof typeof LANDING_SWATCHES, string> = {
+      canvas: '--l-canvas',
+      inset: '--l-inset',
+      raised: '--l-raised',
+      raised2: '--l-raised-2',
+      text: '--l-text',
+      text2: '--l-text-2',
+      text3: '--l-text-3',
+      sealed: '--l-sealed',
+      exposed: '--l-exposed',
+      signal: '--signal',
+    };
+    for (const [key, name] of Object.entries(token)) {
+      const match = css.match(new RegExp(`${name}:\\s*(#[0-9a-fA-F]{6});`));
+      expect(match?.[1]?.toUpperCase(), name).toBe(
+        LANDING_SWATCHES[key as keyof typeof LANDING_SWATCHES],
+      );
+    }
   });
 });

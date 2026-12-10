@@ -17,24 +17,22 @@ const FRAGMENTS: Record<HowStep['id'], () => ReactNode> = {
   watch: WatchFragment,
 };
 
+/** One step: its status and point on the left, the product moment large on the right. */
 function StepPanel({ step }: { step: HowStep }) {
   const Fragment = FRAGMENTS[step.id];
   return (
-    <div className="flex h-full min-w-0 flex-col">
-      <div className="flex flex-1 items-center justify-center bg-base px-5 py-8 sm:px-10">
-        <div className="w-full max-w-md min-w-0">
-          <Fragment />
-        </div>
-      </div>
-      <div className="border-t border-line px-5 py-6 sm:px-8">
-        <p className="flex items-center gap-3">
-          <span className="font-mono text-xs text-muted">{step.n}.</span>
-          <StatusTag status={step.status} />
-        </p>
-        <h3 className="mt-3 text-xl font-semibold tracking-[-0.02em] text-balance text-ink">
+    <div className="grid h-full min-w-0 grid-cols-1 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+      <div className="flex flex-col px-5 py-7 sm:px-8 lg:py-10">
+        <StatusTag status={step.status} className="self-start" />
+        <h3 className="mt-5 max-w-[22rem] text-[1.5rem] leading-[1.2] font-semibold tracking-[-0.025em] text-balance text-ink">
           {step.title}
         </h3>
-        <p className="mt-1.5 max-w-xl text-sm leading-6 text-muted">{step.body}</p>
+        <p className="mt-3 max-w-[24rem] text-[1rem] leading-7 text-muted">{step.body}</p>
+      </div>
+      <div className="flex items-center justify-center border-t border-line bg-inset px-5 py-10 sm:px-10 lg:border-t-0 lg:border-l lg:py-12">
+        <div className="w-full max-w-[28rem] min-w-0">
+          <Fragment />
+        </div>
       </div>
     </div>
   );
