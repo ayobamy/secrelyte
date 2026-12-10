@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Apply migrations (if needed), schema assertions, pgTAP RLS, parallel consume_share.
+# Apply migrations (if needed), schema assertions, pgTAP RLS, parallel consume_share, and two
+# create_share calls racing at the hourly quota.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
@@ -11,3 +12,4 @@ pnpm exec supabase db reset --yes
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f scripts/verify-schema-security.sql
 pnpm exec supabase test db
 bash scripts/test-consume-share-parallel.sh
+bash scripts/test-create-share-race.sh

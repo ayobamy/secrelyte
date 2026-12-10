@@ -179,13 +179,17 @@ export async function storeSecret(
   await page.getByLabel('Product name').fill(secret.product);
   await page.getByRole('button', { name: 'Add product' }).click();
   const productButton = page.getByRole('button', { name: secret.product, exact: true });
-  await expect(productButton).toBeVisible();
+  // Each save is a round trip plus sealing in the tab; a loaded machine can pass 5 seconds while
+  // the button shows it is still saving. These waits ask whether it lands, not how fast.
+  await expect(productButton).toBeVisible({ timeout: VAULT_OPEN_TIMEOUT_MS });
   // The vault keeps the first product selected; pick this one so the secret lands here.
   await productButton.click();
   await page.getByLabel('Secret name').fill(secret.name);
   await page.getByLabel('Secret value').fill(secret.value);
   await page.getByRole('button', { name: 'Store ciphertext' }).click();
-  await expect(page.getByRole('listitem').filter({ hasText: secret.name })).toBeVisible();
+  await expect(page.getByRole('listitem').filter({ hasText: secret.name })).toBeVisible({
+    timeout: VAULT_OPEN_TIMEOUT_MS,
+  });
 }
 
 /**

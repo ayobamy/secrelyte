@@ -84,11 +84,12 @@ describe('Product / SecretRef', () => {
 
 describe('CreateShareInput', () => {
   const input = {
+    shareId: UUID,
     tokenHash: CT,
     payload: envelope,
     wrappedSdek: CT,
     passphraseSalt: null,
-    recipientBlindIndex: CT,
+    recipientEmail: 'dana@agency.example',
     recipientCiphertext: CT,
     secretIds: [UUID],
     expiresInHours: 24,
@@ -109,6 +110,26 @@ describe('CreateShareInput', () => {
 
   it('rejects an empty secret list', () => {
     expect(CreateShareInput.safeParse({ ...input, secretIds: [] }).success).toBe(false);
+  });
+
+  // The server computes the blind index with its own pepper; the browser cannot hold it.
+  it('takes the recipient address, not a browser-made blind index, and needs the share id', () => {
+    expect(CreateShareInput.safeParse({ ...input, recipientEmail: 'not an address' }).success).toBe(
+      false,
+    );
+    expect(CreateShareInput.safeParse({ ...input, shareId: undefined }).success).toBe(false);
+    expect(
+      CreateShareInput.safeParse({ ...input, shareId: '0B6F5C2A-9D1E-4F3A-8B7C-6D5E4F3A2B1C' })
+        .success,
+    ).toBe(false);
+    expect(Object.keys(CreateShareInput.shape)).not.toContain('recipientBlindIndex');
+  });
+
+  it('carries no field that could hold the token, the Link Key or the SDEK', () => {
+    const fields = Object.keys(CreateShareInput.shape).map((key) => key.toLowerCase());
+    for (const banned of ['token', 'linkkey', 'lk', 'sdek', 'url']) {
+      expect(fields).not.toContain(banned);
+    }
   });
 });
 

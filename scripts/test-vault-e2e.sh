@@ -44,6 +44,14 @@ export NEXT_PUBLIC_SUPABASE_URL="$API_URL"
 export NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY="$PUBLISHABLE_KEY"
 export NEXT_PUBLIC_APP_URL="http://127.0.0.1:$PORT"
 export SUPABASE_SECRET_KEY="$SECRET_KEY"
+# A fresh blind-index pepper per run: sharing refuses to create shares without one, and a
+# throwaway value keeps a real pepper out of every test environment. The bundle check below
+# then proves this server secret never reaches the client bundle.
+EMAIL_BLIND_INDEX_PEPPER="$(openssl rand -hex 32)"
+export EMAIL_BLIND_INDEX_PEPPER
+if [ -n "${GITHUB_ACTIONS:-}" ]; then
+  echo "::add-mask::$EMAIL_BLIND_INDEX_PEPPER"
+fi
 export E2E_VAULT=1
 
 pnpm build

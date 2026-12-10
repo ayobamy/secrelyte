@@ -48,6 +48,7 @@ export {
   type KdfParams,
 } from './kdf';
 export { open, openString, randomNonce, seal, sealString } from './aead';
+export { deriveShareWrapKey } from './share';
 export {
   generateDek,
   generateKeypair,

@@ -42,6 +42,18 @@ export function getSupabaseAdminEnv(): SupabaseAdminEnv {
   });
 }
 
+/**
+ * The blind-index pepper as bytes, or null when it is not set (sharing then refuses to create
+ * shares). A value that is set but malformed throws: a typo must not silently turn sharing off
+ * or, worse, index with a different key than the one already stored.
+ */
+export function getBlindIndexPepper(): Uint8Array | null {
+  const { EMAIL_BLIND_INDEX_PEPPER: hex } = serverEnvSchema
+    .pick({ EMAIL_BLIND_INDEX_PEPPER: true })
+    .parse({ EMAIL_BLIND_INDEX_PEPPER: process.env.EMAIL_BLIND_INDEX_PEPPER || undefined });
+  return hex ? Uint8Array.from(Buffer.from(hex, 'hex')) : null;
+}
+
 export function getServerEnv(): AppEnv {
   const client = getClientEnv();
   const server = serverEnvSchema.parse({

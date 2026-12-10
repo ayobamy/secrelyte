@@ -5,6 +5,7 @@ import {
   isMissingRpcError,
   describeThrown,
   isRetryableAuthError,
+  sessionRefusalStatus,
   thrownSubmitMessage,
   readErrorBits,
   signupUserMessage,
@@ -110,5 +111,16 @@ describe('signup error mapping', () => {
         message: 'Invalid login credentials',
       }),
     ).toBe('Wrong email or password.');
+  });
+
+  // An auth outage used to read as "signed out" on the share route.
+  it('answers 503, not 401, when the session check could not reach the auth server', () => {
+    expect(sessionRefusalStatus({ name: 'AuthRetryableFetchError', status: 504 })).toBe(503);
+    expect(sessionRefusalStatus({ name: 'AuthApiError', status: 429 })).toBe(503);
+    expect(sessionRefusalStatus({ name: 'AuthApiError', status: 500 })).toBe(503);
+    expect(sessionRefusalStatus({ name: 'AuthUnknownError' })).toBe(503);
+    expect(sessionRefusalStatus({ name: 'AuthSessionMissingError', status: 400 })).toBe(401);
+    expect(sessionRefusalStatus({ name: 'AuthApiError', status: 403 })).toBe(401);
+    expect(sessionRefusalStatus(null)).toBe(401);
   });
 });

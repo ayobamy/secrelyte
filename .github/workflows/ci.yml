@@ -131,6 +131,11 @@ jobs:
           DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
         run: bash scripts/test-consume-share-parallel.sh
 
+      - name: create_share quota under a race
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
+        run: bash scripts/test-create-share-race.sh
+
   # Drives a real signup, recovery kit, store and reveal against local Supabase. The gate job's
   # Playwright run uses placeholder keys, so the specs that need a backend skip there; this is
   # where they run, including the no-plaintext-egress test the product's claim rests on.
@@ -158,6 +163,10 @@ jobs:
 
       - name: Playwright browser
         run: pnpm exec playwright install --with-deps chromium
+
+      # share-create.spec.ts reads stored rows back the way the database job does.
+      - name: Install psql
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
 
       - name: Vault E2E (no plaintext egress, timing, failure paths)
         run: pnpm test:e2e:vault

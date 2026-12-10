@@ -40,6 +40,13 @@ describe('key generation', () => {
     expect(secs.size).toBe(1000);
   });
 
+  // A share's SDEK must never repeat: one reused key would open every share sealed with it.
+  it('emits a different SDEK every time', async () => {
+    const sdeks = new Set<string>();
+    for (let i = 0; i < 1000; i += 1) sdeks.add(toHex(await generateSdek()));
+    expect(sdeks.size).toBe(1000);
+  });
+
   it('emits DEK, SDEK, and link keys', async () => {
     const dek = await generateDek();
     const sdek = await generateSdek();

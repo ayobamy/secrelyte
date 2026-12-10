@@ -27,6 +27,7 @@ describe('schema invariants eval', () => {
       '0012_service_role_user_keys.sql',
       '0013_store_signup_keys.sql',
       '0014_repair_legacy_json_wraps.sql',
+      '0015_create_share.sql',
     ]);
   });
 
@@ -76,5 +77,29 @@ describe('schema invariants eval', () => {
       'REVOKE ALL ON FUNCTION public.consume_share(uuid) FROM PUBLIC, anon, authenticated',
     );
     expect(sql).toContain('GRANT EXECUTE ON FUNCTION public.consume_share(uuid) TO service_role');
+  });
+
+  // A direct table write would skip every share cap; create_share is the only way in.
+  it('writes shares through create_share only, as the signed-in user', () => {
+    const sql = read('0015_create_share.sql');
+    expect(sql).toContain('REVOKE INSERT, UPDATE ON public.shared_links FROM authenticated;');
+    expect(sql).toMatch(/\) FROM PUBLIC, anon, service_role;/);
+    expect(sql).toMatch(
+      /GRANT EXECUTE ON FUNCTION public\.create_share\([^)]*\) TO authenticated;/,
+    );
+    expect(sql).toContain('pg_advisory_xact_lock');
+    expect(sql).toContain('v_owner uuid := auth.uid()');
+  });
+
+  // Rolling 0015 back must leave sharing dark, not reopen direct writes to every signed-in user.
+  it('never grants direct share writes back on rollback', () => {
+    const rollback = readFileSync('supabase/rollbacks/0015_rollback.sql', 'utf8');
+    // No GRANT statement at all, in any spelling (ON TABLE, ON ALL TABLES, unqualified names).
+    const statements = rollback
+      .split('\n')
+      .filter((line) => !line.trim().startsWith('--'))
+      .join('\n');
+    expect(statements).not.toMatch(/\bGRANT\b/i);
+    expect(rollback).toContain('DROP FUNCTION IF EXISTS public.create_share');
   });
 });

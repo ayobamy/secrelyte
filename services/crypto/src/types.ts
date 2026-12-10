@@ -96,6 +96,9 @@ export const KDF = {
   authInfo: 'secrelyte:auth:v1',
   mekInfo: 'secrelyte:mek:v1',
   recoveryInfo: 'secrelyte:recovery:v1',
+  // Cryptography spec section 4, step 6: the Link Key alone, or mixed with a passphrase key.
+  shareWrapInfo: 'secrelyte:sharewrap:v1',
+  shareWrapPassphraseInfo: 'secrelyte:sharewrap:v2',
   argon2: { mKib: 65536, t: 3, p: 1, outLen: 32 },
 } as const;
 
@@ -109,4 +112,6 @@ export const AAD = {
     `secret:v1|${productId}|${secretId}|${version}`,
   share: (shareId: string) => `share:v1|${shareId}`,
   shareWrap: (shareId: string) => `share:wrap|${shareId}`,
+  // The recipient address, sealed under the owner's vault key so only the owner can show it.
+  shareRecipient: (shareId: string) => `share:recipient|${shareId}`,
 } as const;

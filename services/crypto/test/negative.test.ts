@@ -127,4 +127,17 @@ describe('AEAD negative cases', () => {
     expect(AAD.shareWrap('share-id')).toBe('share:wrap|share-id');
     expect(AAD.wrapDek(PRODUCT_B)).toBe(`wrap:dek:v1|${PRODUCT_B}`);
   });
+
+  // The owner seals a recipient address under the same vault key for every share: the AAD is
+  // what keeps one share's address from opening as another share's, or as a payload.
+  it('binds a sealed recipient address to its own share and purpose', async () => {
+    const key = asBytes32(new Uint8Array(32).fill(6));
+    const aad = AAD.shareRecipient('share-a');
+    expect(aad).toBe('share:recipient|share-a');
+    const env = await sealString(key, 'bob@example.com', aad);
+    expect(await openString(key, env, aad)).toBe('bob@example.com');
+    for (const other of [AAD.shareRecipient('share-b'), AAD.share('share-a')]) {
+      await expect(openString(key, env, other)).rejects.toBeInstanceOf(AuthenticationError);
+    }
+  });
 });

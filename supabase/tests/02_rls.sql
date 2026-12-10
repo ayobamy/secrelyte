@@ -73,7 +73,7 @@ BEGIN
 END;
 $$;
 
-SELECT plan(32);
+SELECT plan(34);
 
 SELECT pg_temp.mint_user('11111111-1111-4111-8111-111111111111', 'a@example.com');
 SELECT pg_temp.mint_user('22222222-2222-4222-8222-222222222222', 'b@example.com');
@@ -220,7 +220,7 @@ SELECT throws_ok(
       decode(repeat('ab', 24), 'hex'),
       decode(repeat('ab', 48), 'hex'),
       decode(repeat('ab', 32), 'hex'),
-      decode(repeat('ab', 40), 'hex'),
+      decode(repeat('ab', 60), 'hex'),
       1, now() + interval '1 hour', 0
     )$$,
   '23514',
@@ -238,7 +238,7 @@ SELECT throws_ok(
       decode(repeat('ab', 24), 'hex'),
       decode(repeat('ab', 48), 'hex'),
       decode(repeat('ab', 32), 'hex'),
-      decode(repeat('ab', 40), 'hex'),
+      decode(repeat('ab', 60), 'hex'),
       1, now() + interval '1 hour', 21
     )$$,
   '23514',
@@ -256,7 +256,7 @@ SELECT throws_ok(
       decode(repeat('ab', 23), 'hex'),
       decode(repeat('ab', 48), 'hex'),
       decode(repeat('ab', 32), 'hex'),
-      decode(repeat('ab', 40), 'hex'),
+      decode(repeat('ab', 60), 'hex'),
       1, now() + interval '1 hour', 3
     )$$,
   '23514',
@@ -274,7 +274,7 @@ SELECT throws_ok(
       decode(repeat('ab', 24), 'hex'),
       decode(repeat('ab', 48), 'hex'),
       decode(repeat('ab', 32), 'hex'),
-      decode(repeat('ab', 40), 'hex'),
+      decode(repeat('ab', 60), 'hex'),
       1, now() + interval '40 days', 3
     )$$,
   '23514',
@@ -282,8 +282,37 @@ SELECT throws_ok(
   'expiry beyond 30 days is rejected'
 );
 
+-- Shares are written by create_share only (0015): a direct write would skip every cap.
 SELECT pg_temp.set_jwt('11111111-1111-4111-8111-111111111111', 'authenticated');
 SET ROLE authenticated;
+SELECT throws_ok(
+  $$INSERT INTO public.shared_links (
+      id, owner_id, token_hash, payload_ciphertext, payload_nonce, wrapped_sdek,
+      recipient_blind_index, recipient_ciphertext, item_count, expires_at, max_views
+    ) VALUES (
+      'cccccccc-cccc-4ccc-8ccc-cccccccccccc',
+      '11111111-1111-4111-8111-111111111111',
+      decode(repeat('ab', 32), 'hex'),
+      decode(repeat('ab', 40), 'hex'),
+      decode(repeat('ab', 24), 'hex'),
+      decode(repeat('ab', 48), 'hex'),
+      decode(repeat('ab', 32), 'hex'),
+      decode(repeat('ab', 60), 'hex'),
+      1, now() + interval '2 hours', 3
+    )$$,
+  '42501',
+  NULL,
+  'authenticated cannot insert shared_links directly'
+);
+SELECT throws_ok(
+  $$UPDATE public.shared_links SET view_count = 0, revoked_at = NULL, locked_at = NULL$$,
+  '42501',
+  NULL,
+  'authenticated cannot reset view count, revocation or lockout directly'
+);
+RESET ROLE;
+SELECT pg_temp.clear_jwt();
+
 INSERT INTO public.shared_links (
   id, owner_id, token_hash, payload_ciphertext, payload_nonce, wrapped_sdek,
   recipient_blind_index, recipient_ciphertext, item_count, expires_at, max_views
@@ -295,12 +324,11 @@ INSERT INTO public.shared_links (
   pg_temp.bytes(24),
   pg_temp.bytes(48),
   pg_temp.bytes(32),
-  pg_temp.bytes(40),
+  pg_temp.bytes(60),
   1,
   now() + interval '2 hours',
   3
 );
-RESET ROLE;
 
 SELECT pg_temp.set_jwt('22222222-2222-4222-8222-222222222222', 'authenticated');
 SET ROLE authenticated;
@@ -393,7 +421,7 @@ INSERT INTO public.shared_links (
   pg_temp.bytes(24),
   pg_temp.bytes(48),
   pg_temp.bytes(32),
-  pg_temp.bytes(40),
+  pg_temp.bytes(60),
   1,
   now() + interval '2 hours',
   1

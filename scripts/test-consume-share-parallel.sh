@@ -33,7 +33,7 @@ INSERT INTO public.shared_links (
   decode(repeat('ab', 24), 'hex'),
   decode(repeat('ab', 48), 'hex'),
   decode(repeat('ab', 32), 'hex'),
-  decode(repeat('ab', 40), 'hex'),
+  decode(repeat('ab', 60), 'hex'),
   1,
   now() + interval '2 hours',
   3

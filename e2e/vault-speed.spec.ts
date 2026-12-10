@@ -59,7 +59,9 @@ test('unlock derives the key once, looks up its parameters early, and opens a pr
   });
 
   await page.getByRole('button', { name: 'Unlock' }).click();
-  await expect(page.getByLabel('Product name')).toBeVisible();
+  // Argon2id (64 MiB) runs first and is CPU-bound, so a loaded machine can pass 5 seconds. This
+  // test counts workers and requests; how fast the vault opens is not what it measures.
+  await expect(page.getByLabel('Product name')).toBeVisible({ timeout: 60_000 });
 
   expect(
     await page.evaluate(() => (window as unknown as { __workerCount: number }).__workerCount),

@@ -76,6 +76,20 @@ export function isRetryableAuthError(err: unknown): boolean {
   return name === 'AuthRetryableFetchError' || status === 429;
 }
 
+/**
+ * The status for a request whose session check found no user. An auth server that did not
+ * answer (a timeout, a 5xx, a rate limit) says nothing about the session, and answering 401 would
+ * make the client treat its user as signed out.
+ */
+export function sessionRefusalStatus(err: unknown): 401 | 503 {
+  if (isRetryableAuthError(err)) return 503;
+  if (!err || typeof err !== 'object') return 401;
+  // auth-js wraps only 502 to 504 as retryable: a JSON 500 arrives as AuthApiError status 500,
+  // a body it cannot read as AuthUnknownError. Neither is about the session.
+  const { name, status } = err as { name?: unknown; status?: unknown };
+  return name === 'AuthUnknownError' || (typeof status === 'number' && status >= 500) ? 503 : 401;
+}
+
 export function isEmailTakenError(err: {
   code?: string;
   status?: number;
