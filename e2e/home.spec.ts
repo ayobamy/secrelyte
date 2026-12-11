@@ -262,6 +262,22 @@ test('FAQ starts with the first answer open and opens from the keyboard', async 
   await expect(faq.getByText(/Twenty-four words \(BIP-39\) in a PDF/)).toBeHidden();
 });
 
+test('on a phone every answer starts closed and the closing buttons share a row', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await gotoHome(page);
+  const faq = page.getByRole('region', { name: 'Questions, answered plainly.' });
+  await faq.scrollIntoViewIfNeeded();
+  await expect(faq.locator('details[open]')).toHaveCount(0);
+  await expect(faq.getByText(/The server stores ciphertext it cannot open\./)).toBeHidden();
+
+  const create = page.getByRole('link', { name: 'Create a vault' }).last();
+  const unlock = page.getByRole('link', { name: 'Unlock your vault' }).last();
+  const [a, b] = [await create.boundingBox(), await unlock.boundingBox()];
+  expect(a && b && Math.abs(a.y - b.y)).toBe(0);
+});
+
 test('home loads with zero CSP violations and zero third-party requests', async ({ page }) => {
   const violations = await watchCsp(page);
   const thirdParty: string[] = [];

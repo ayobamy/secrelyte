@@ -311,7 +311,7 @@ export const CLAUDE = {
   valuesLabel: 'Secret values',
   valuesValue: 'Never sent',
   footnote: 'Routing needs names only. Decryption keys stay inside your vault.',
-  mobileProposed: 'Proposed: Share 2 keys → dana@agency.com (24h, 3 views)',
+  mobileProposed: ['Proposed: Share 2 keys', 'dana@agency.com (24h, 3 views)'],
   mobileVisibleTitle: 'Visible to assistant (zero values)',
   mobileVisible: [
     'Product: Stripe',

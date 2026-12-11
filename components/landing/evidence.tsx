@@ -1,3 +1,4 @@
+import { Arrow } from '@/components/landing/arrow';
 import Link from 'next/link';
 import { Asset } from '@/components/landing/asset';
 import { QuietLive } from '@/components/landing/quiet-live';
@@ -109,7 +110,7 @@ export function Evidence() {
             href={`${SECURITY_PAGE.href}#evidence`}
             className="text-[13px] font-medium whitespace-nowrap text-ink no-underline hover:underline"
           >
-            {SECURITY_PAGE.evidenceLink} <span aria-hidden>→</span>
+            {SECURITY_PAGE.evidenceLink} <Arrow />
           </Link>
         </div>
       </div>

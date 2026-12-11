@@ -1,3 +1,4 @@
+import { Arrow } from '@/components/landing/arrow';
 import { CLAUDE } from '@/lib/brand/landing-content';
 import { ConfirmCard } from '@/components/landing/confirm-card';
 import { SectionHeading } from '@/components/landing/section-heading';
@@ -69,7 +70,9 @@ export function AssistantSection() {
           <p className="rounded-[8px] border border-line bg-l-raised-2 px-3 py-[9px] text-[13px] leading-5 text-ink">
             {CLAUDE.request}
           </p>
-          <p className="text-[13px] leading-5 text-muted">{CLAUDE.mobileProposed}</p>
+          <p className="text-[13px] leading-5 text-muted">
+            {CLAUDE.mobileProposed[0]} <Arrow /> {CLAUDE.mobileProposed[1]}
+          </p>
         </div>
         <div className="flex flex-col gap-2 border-t border-line bg-inset p-4 text-[12.5px]">
           <p className="font-medium text-sealed-ink">{CLAUDE.mobileVisibleTitle}</p>

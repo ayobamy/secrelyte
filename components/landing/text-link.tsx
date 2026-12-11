@@ -1,3 +1,4 @@
+import { Arrow } from '@/components/landing/arrow';
 import Link from 'next/link';
 
 /** A quiet arrow link that ends a block and leads to the page with the rest of it. */
@@ -19,9 +20,7 @@ export function TextLink({
       <span className="decoration-line-strong underline-offset-4 group-hover:underline">
         {children}
       </span>
-      <span aria-hidden className="transition-transform duration-200 group-hover:translate-x-0.5">
-        →
-      </span>
+      <Arrow className="transition-transform duration-200 group-hover:translate-x-0.5" />
     </Link>
   );
 }

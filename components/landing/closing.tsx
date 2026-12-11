@@ -26,7 +26,7 @@ export function Closing({ size = 'landing' }: { size?: 'landing' | 'security' })
           {CLOSING.lead}
         </p>
       </div>
-      <div className="flex shrink-0 flex-wrap gap-2.5 md:gap-3">
+      <div className="flex shrink-0 flex-wrap gap-2.5 min-[380px]:flex-nowrap md:gap-3">
         <PrimaryLink href="/signup">Create a vault</PrimaryLink>
         <SecondaryLink href="/login" tone="light">
           Unlock your vault
