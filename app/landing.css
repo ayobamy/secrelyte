@@ -1,16 +1,9 @@
 /*
- * Landing and /security styles. Plain CSS on the brand tokens because the production CSP has
- * no 'unsafe-inline' for styles: nothing on these pages may use a style attribute, so states
- * and sequences live here as classes or data-attribute selectors.
- *
- * The layout follows the Figma frames: Desktop Landing 1440, Mobile Landing 390 and Desktop
- * Security 1440. Content is 1160px wide at 1440 (140px gutters); the mobile frame uses 16px
- * gutters. The phone layout runs below md (768px), the desktop layout from md up, with the
- * product mocks narrowing between md and xl. Motion sits in a no-preference block and every
- * resting style is the finished frame, so reduced motion shows the page at rest.
+ * Marketing pages styling (/, /pricing, /security, /legal) implementing the promoted v5.3 Figma
+ * baseline (exbXVXvyWM9CY1f4Rt9gkB, node 188:2498). Plain CSS referencing tokens in app/tokens.css
+ * because the production CSP disables 'unsafe-inline' styles: zero style={} attributes anywhere.
  */
 
-/* The canvas reaches the overscroll area, and the light page's grain stays off this page. */
 html:has(.landing) {
   background: var(--l-canvas);
   color-scheme: dark;
@@ -20,140 +13,238 @@ html:has(.landing) .grain {
   display: none;
 }
 
+.landing {
+  font-family: var(--font-inter-sans), var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), var(--font-geist-mono), ui-monospace, monospace;
+}
+
+.landing .font-mono,
+.landing .font-jmono {
+  font-family: var(--font-jetbrains-mono), var(--font-geist-mono), ui-monospace, monospace;
+}
+
+.landing .font-display {
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
 .landing ::selection {
   background: color-mix(in srgb, var(--signal) 32%, transparent);
   color: var(--l-text);
 }
 
 .landing :focus-visible {
-  outline-color: var(--signal);
+  outline: 2px solid var(--signal);
+  outline-offset: 3px;
 }
 
 .landing section[id],
-.landing li[id] {
-  scroll-margin-top: 6rem;
+.landing li[id],
+.landing div[id] {
+  scroll-margin-top: 5.5rem;
 }
 
-/* One content width for the header, every section and the footer: 1160px at 1440. */
+/* Container gutters match Figma: 16/20px mobile, 48px tablet, 80px laptop, 1200px @ 1440, 1280px @ 1920. */
 .wrap {
   --gutter: 1rem;
   width: 100%;
-  max-width: calc(1160px + 2 * var(--gutter));
+  max-width: calc(1200px + 2 * var(--gutter));
   margin-inline: auto;
   padding-inline: var(--gutter);
 }
 
-@media (min-width: 640px) {
+@media (min-width: 390px) {
   .wrap {
-    --gutter: 2rem;
+    --gutter: 1.25rem;
   }
 }
 
-/* ---------- Type ---------- */
+@media (min-width: 768px) {
+  .wrap {
+    --gutter: 3rem;
+  }
+}
 
+@media (min-width: 1280px) {
+  .wrap {
+    --gutter: 5rem;
+  }
+}
+
+@media (min-width: 1440px) {
+  .wrap {
+    --gutter: 7.5rem;
+  }
+}
+
+@media (min-width: 1920px) {
+  .wrap {
+    max-width: calc(1280px + 2 * 20rem);
+    --gutter: 20rem;
+  }
+}
+
+/* ---------- v5.3 3-Tier Editorial Typography Scale ---------- */
+
+/* Tier 1: Hero Display (Geist SemiBold 600, large commanding scale with optical negative tracking). */
 .l-display {
-  font-size: 36px;
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  font-size: 38px;
   font-weight: 600;
-  line-height: 40px;
-  letter-spacing: -0.035em;
+  line-height: 41px;
+  letter-spacing: -0.022em;
   color: var(--l-text);
+}
+
+@media (min-width: 390px) {
+  .l-display {
+    font-size: 44px;
+    line-height: 47px;
+    letter-spacing: -0.024em;
+  }
 }
 
 @media (min-width: 768px) {
   .l-display {
     font-size: 60px;
-    line-height: 64px;
-    letter-spacing: -0.045em;
-  }
-}
-
-@media (min-width: 1024px) {
-  .l-display {
-    font-size: 72px;
-    line-height: 76px;
+    line-height: 63px;
+    letter-spacing: -0.028em;
   }
 }
 
 @media (min-width: 1280px) {
   .l-display {
-    font-size: 80px;
-    line-height: 84px;
+    font-size: 76px;
+    line-height: 78px;
+    letter-spacing: -0.032em;
   }
 }
 
-/* Chapter headings: 28/33 on a phone, 48/52 from lg. */
-.l-chapter {
-  font-size: 28px;
-  font-weight: 600;
-  line-height: 33px;
-  letter-spacing: -0.025em;
-  color: var(--l-text);
-}
-
-@media (min-width: 768px) {
-  .l-chapter {
-    font-size: 40px;
-    line-height: 44px;
+@media (min-width: 1440px) {
+  .l-display {
+    font-size: 88px;
+    line-height: 90px;
     letter-spacing: -0.035em;
   }
 }
 
-@media (min-width: 1024px) {
-  .l-chapter {
-    font-size: 48px;
-    line-height: 52px;
+@media (min-width: 1920px) {
+  .l-display {
+    font-size: 96px;
+    line-height: 98px;
+    letter-spacing: -0.035em;
   }
 }
 
-/* Two chapters set their heading at 54px lines and their lead at 27px. */
-@media (min-width: 1024px) {
-  .l-chapter.l-chapter-airy {
-    line-height: 54px;
+/* Tier 2: Section Headings & Closing CTA (Geist Medium 500 — refined authority without heaviness). */
+.l-chapter {
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  font-size: 26px;
+  font-weight: 500;
+  line-height: 31px;
+  letter-spacing: -0.016em;
+  color: var(--l-text);
+}
+
+@media (min-width: 390px) {
+  .l-chapter {
+    font-size: 28px;
+    line-height: 33px;
+    letter-spacing: -0.018em;
   }
 }
 
 @media (min-width: 768px) {
-  .l-lead.l-lead-airy {
-    line-height: 27px;
+  .l-chapter {
+    font-size: 32px;
+    line-height: 37px;
+    letter-spacing: -0.022em;
   }
 }
 
-/* The limits heading is a size down on a phone (Figma 14:198). */
-@media (max-width: 767px) {
-  #limits-title {
-    font-size: 26px;
-    line-height: 31px;
+@media (min-width: 1280px) {
+  .l-chapter {
+    font-size: 42px;
+    line-height: 47px;
+    letter-spacing: -0.024em;
   }
 }
 
-/* The muted second line of a chapter heading. White on the phone, as the mobile frame has it. */
-.l-continuation {
+.l-closing-title {
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  font-size: 26px;
+  font-weight: 500;
+  line-height: 30px;
+  letter-spacing: -0.018em;
+  color: var(--l-light-ink);
+}
+
+@media (min-width: 390px) {
+  .l-closing-title {
+    font-size: 30px;
+    line-height: 34px;
+    letter-spacing: -0.02em;
+  }
+}
+
+@media (min-width: 768px) {
+  .l-closing-title {
+    font-size: 34px;
+    line-height: 39px;
+    letter-spacing: -0.022em;
+  }
+}
+
+@media (min-width: 1280px) {
+  .l-closing-title {
+    font-size: 42px;
+    line-height: 47px;
+    letter-spacing: -0.024em;
+  }
+}
+
+/* Native <details> FAQ marker and icon swap */
+.faq-item > summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.faq-item > summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq-item .faq-minus {
+  display: none;
+}
+
+.faq-item[open] .faq-plus {
+  display: none;
+}
+
+.faq-item[open] .faq-minus {
   display: block;
 }
 
-@media (min-width: 768px) {
-  .l-continuation {
-    color: var(--l-text-2);
+@media (prefers-reduced-motion: no-preference) {
+  .motion-ready [data-reveal] {
+    opacity: 0;
+    transform: translateY(14px);
+    transition:
+      opacity 500ms var(--ease),
+      transform 500ms var(--ease);
+  }
+
+  .motion-ready [data-reveal][data-shown] {
+    opacity: 1;
+    transform: none;
   }
 }
 
-.l-lead {
-  font-size: 14px;
-  line-height: 22px;
-  color: var(--l-text-2);
-}
+/* ---------- Security & subpage utilities ---------- */
 
-@media (min-width: 768px) {
-  .l-lead {
-    font-size: 17px;
-    line-height: 26px;
-  }
-}
-
-/* /security's section headings: 36/40 on desktop. */
 .l-subhead {
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   font-size: 26px;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 31px;
   letter-spacing: -0.025em;
   color: var(--l-text);
@@ -167,14 +258,10 @@ html:has(.landing) .grain {
   }
 }
 
-/* Mono rows printed with aligned columns, as the frames set them. */
 .l-pre {
   white-space: pre;
 }
 
-/* ---------- Labels ---------- */
-
-/* Badge / Live and Badge / Next from the Figma library: Inter 12 medium, 4px by 10px. */
 .landing .tag {
   height: auto;
   padding: 4px 10px;
@@ -206,7 +293,6 @@ html:has(.landing) .grain {
   color: var(--l-text);
 }
 
-/* Badge / Live (Quiet): a sealed-green chip for rows of evidence. */
 .landing .tag-quiet {
   border: 1px solid color-mix(in srgb, var(--l-sealed) 28%, transparent);
   padding: 3px 9px;
@@ -220,293 +306,4 @@ html:has(.landing) .grain {
   height: 6px;
   border-radius: 999px;
   background: var(--l-sealed);
-}
-
-/* The small dashed Next beside a step number. */
-.step-next {
-  display: inline-flex;
-  align-items: center;
-  padding: 1px 7px;
-  border: 1px dashed var(--l-line-strong);
-  border-radius: 999px;
-  color: var(--l-text-2);
-  font-family: var(--font-geist-mono), ui-monospace, monospace;
-  font-size: 12px;
-  line-height: normal;
-}
-
-/* A sealed value printed in a mock: mono on a faint green chip. */
-.cipher-chip {
-  display: inline-flex;
-  align-items: center;
-  padding: 4px 9px;
-  border-radius: 6px;
-  background: color-mix(in srgb, var(--l-sealed) 10%, transparent);
-  color: var(--l-sealed);
-  font-family: var(--font-geist-mono), ui-monospace, monospace;
-  font-size: 12px;
-  line-height: normal;
-  white-space: nowrap;
-}
-
-/* A key name or endpoint set in a mock: mono on the second raised step. */
-.code-chip {
-  display: inline-flex;
-  align-items: center;
-  padding: 3px 8px;
-  border: 1px solid var(--l-line);
-  border-radius: 6px;
-  background: var(--l-raised-2);
-  color: var(--l-text);
-  font-family: var(--font-geist-mono), ui-monospace, monospace;
-  font-size: 12px;
-  line-height: normal;
-  white-space: nowrap;
-}
-
-/* ---------- Hero product frame ---------- */
-
-.hero-stage {
-  position: relative;
-  isolation: isolate;
-}
-
-/* The Figma ambient glow: 900 by 220, 76px above the frame, drawn from its own SVG. */
-.hero-glow {
-  pointer-events: none;
-  position: absolute;
-  top: -186px;
-  left: 50%;
-  z-index: -1;
-  /* Never wider than the viewport, so the glow cannot scroll the page sideways. */
-  width: min(1120px, 100vw);
-  max-width: none;
-  height: 440px;
-  transform: translateX(-50%);
-}
-
-.app-frame {
-  position: relative;
-  overflow: hidden;
-  border: 1px solid var(--l-line);
-  border-radius: 12px;
-  background: var(--l-raised);
-}
-
-@media (min-width: 768px) {
-  .app-frame {
-    border-radius: 14px;
-    background: var(--l-frame);
-  }
-}
-
-/* The canvas fade over the frame's lower edge. */
-.frame-fade {
-  pointer-events: none;
-  position: absolute;
-  inset: auto 0 0;
-  height: 120px;
-  background: linear-gradient(
-    to bottom,
-    color-mix(in srgb, var(--l-canvas) 0%, transparent),
-    color-mix(in srgb, var(--l-canvas) 82%, transparent) 72%,
-    var(--l-canvas)
-  );
-}
-
-/* The two-up stages fade the last row into the canvas the same way, over 96px. */
-.stage-fade {
-  pointer-events: none;
-  position: absolute;
-  inset: auto 0 0;
-  height: 96px;
-  background: linear-gradient(
-    to bottom,
-    color-mix(in srgb, var(--l-canvas) 0%, transparent),
-    color-mix(in srgb, var(--l-canvas) 88%, transparent) 70%,
-    var(--l-canvas)
-  );
-}
-
-.inspector {
-  border: 1px solid var(--l-line-strong);
-  border-radius: 12px;
-  background: var(--l-float);
-  box-shadow: var(--l-float-shadow);
-}
-
-/* The masked value's bullets, spaced as the frame sets them. */
-.mask-dots {
-  letter-spacing: 0.32em;
-}
-
-.landing .value-box {
-  border-color: var(--l-line);
-  border-radius: 8px;
-  background: var(--l-canvas);
-}
-
-@media (min-width: 768px) {
-  .landing .value-box {
-    border-radius: 10px;
-  }
-}
-
-.landing .value-box[data-state='revealed'],
-.reveal-box {
-  border-color: var(--l-exposed);
-  background: color-mix(in srgb, var(--l-exposed) 7%, transparent);
-  box-shadow: none;
-}
-
-/* The plaintext shown for a moment on load, before the vault seals it. Hidden at rest. */
-.intro-plain {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  opacity: 0;
-  visibility: hidden;
-  color: var(--l-text);
-  letter-spacing: 0;
-  white-space: nowrap;
-}
-
-.intro-plain::before {
-  content: attr(data-plain);
-}
-
-/* ---------- Two-up stages ---------- */
-
-.stage {
-  position: relative;
-  overflow: hidden;
-  height: 320px;
-  border: 1px solid var(--l-line);
-  border-radius: 14px;
-  background: var(--l-inset);
-}
-
-.stage-card {
-  position: absolute;
-  top: 27px;
-  right: 27px;
-  left: 27px;
-  height: 320px;
-  overflow: hidden;
-  border: 1px solid var(--l-line-strong);
-  border-radius: 12px;
-  background: var(--l-raised);
-}
-
-/* ---------- FAQ ---------- */
-
-.faq-item summary {
-  list-style: none;
-  cursor: pointer;
-}
-
-.faq-item summary::-webkit-details-marker {
-  display: none;
-}
-
-.faq-item .faq-minus,
-.faq-item[open] .faq-plus {
-  display: none;
-}
-
-.faq-item[open] .faq-minus {
-  display: block;
-}
-
-/* ---------- Scroll reveal ---------- */
-
-/*
- * RevealOnScroll adds .motion-ready to <html> only when motion is allowed, after marking
- * everything already in view as shown. Without JS, or with reduced motion, nothing hides.
- * Each element reveals once and is then left alone.
- */
-.motion-ready [data-reveal] {
-  opacity: 0;
-  transform: translateY(12px);
-  transition:
-    opacity 600ms var(--ease),
-    transform 700ms var(--ease);
-}
-
-.motion-ready [data-reveal][data-shown] {
-  opacity: 1;
-  transform: none;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  /*
-   * The hero seal, once on load. The value is on screen for about 400ms, then collapses to
-   * dots. It reads as sealing: something you could read becomes something nobody can.
-   */
-  .intro-plain {
-    animation: plain-hold 900ms linear both;
-  }
-
-  .seal-in {
-    animation: wipe-in 420ms var(--ease) 820ms both;
-  }
-
-  .seal-badge {
-    animation: badge-land 360ms var(--ease) 1350ms both;
-  }
-
-  .pick-row {
-    transition: background-color 200ms var(--ease);
-  }
-
-  .faq-item[open] .faq-body {
-    animation: panel-in 320ms var(--ease) both;
-  }
-
-  .confirm-status {
-    animation: panel-in 300ms var(--ease) both;
-  }
-}
-
-@keyframes plain-hold {
-  0%,
-  80% {
-    opacity: 1;
-    visibility: visible;
-  }
-  100% {
-    opacity: 0;
-    visibility: hidden;
-  }
-}
-
-@keyframes wipe-in {
-  from {
-    clip-path: inset(0 100% 0 0);
-  }
-  to {
-    clip-path: inset(0 0 0 0);
-  }
-}
-
-@keyframes badge-land {
-  from {
-    opacity: 0;
-    transform: scale(0.9);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes panel-in {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
 }

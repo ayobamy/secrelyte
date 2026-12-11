@@ -1,9 +1,9 @@
 /**
- * Frozen hero lines, ordered as the hero uses them. The headline is the guarantee itself
- * (brand direction section 2, line 3) so the first viewport says what the product is and why
- * it is different. The interface, Claude included, is the later surprise, never the lead.
+ * Promoted v5.3 hero lines matching Figma Landing / Desktop (1440) (node 166:2868) and all 5
+ * responsive breakpoints. Zero eyebrow badge above the display title.
  */
 export const HERO_EYEBROW = 'Your secrets, in the light.';
-export const HERO_HEADLINE = 'The secrets manager that can’t read your secrets.';
+export const HERO_LINES = ['Your secrets.', 'Never our plaintext.'] as const;
+export const HERO_HEADLINE = `${HERO_LINES[0]} ${HERO_LINES[1]}`;
 export const HERO_BODY =
-  'Stop pasting API keys into Slack or AI chats. Your password never leaves your browser, and our server stores ciphertext it cannot open.';
+  'Store API keys encrypted in your browser, reveal them only when needed, and keep plaintext secret values off our servers.';

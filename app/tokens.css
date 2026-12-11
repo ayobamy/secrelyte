@@ -42,9 +42,12 @@
   --l-line-strong: #ffffff24;
   --l-text: #f7f8f8;
   --l-text-2: #9ca0aa;
-  --l-text-3: #7c828f;
+  --l-text-3: #888e9b;
   --l-sealed: #4cc38a;
   --l-exposed: #ff7a70;
+  --l-signal-line: #f5b32e59;
+  --l-exposed-well: #1c1214;
+  --l-exposed-border: #ff7a7080;
 
   /*
    * Product-mock surfaces from the Figma frames: the hero's app frame, the darker right-hand

@@ -1,40 +1,34 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { Mark } from '@/components/mark';
+import { MobileNav } from '@/components/landing/mobile-nav';
+import { REPO } from '@/lib/brand/landing-content';
 
 type SiteHeaderProps = {
   /**
-   * marketing: the landing's full nav. app: Vault and Share, for a signed-in session. auth: the
+   * marketing: the landing's top bar. app: Vault and Share, for a signed-in session. auth: the
    * sign-in screens, which have one job, so the nav shrinks to the other sign-in route.
    */
   variant?: 'marketing' | 'app' | 'auth';
-  current?: 'vault' | 'share' | 'security';
+  current?: 'vault' | 'share' | 'security' | 'pricing' | 'legal';
   /** The auth variant's single link: Unlock on signup, Create a vault on login. */
   authLink?: { href: '/login' | '/signup'; label: string };
-  /** Keeps the header in view while the page scrolls. The landing page always does. */
+  /** Keeps the header in view while the page scrolls. */
   sticky?: boolean;
   /** A control that must stay in reach, after the nav: the open vault's Lock. */
   action?: ReactNode;
-  /**
-   * An opaque pill. Translucent over the landing hero; solid on the app screens, whose light
-   * from above would otherwise tint it.
-   */
+  /** An opaque pill for light-surface app and auth screens. */
   solid?: boolean;
-  /**
-   * The mark alone, unlinked, with no nav. For the recovery kit before it is saved: the kit
-   * lives only in this tab, so the header offers no way off the page.
-   */
+  /** The mark alone, unlinked, for recovery kit generation. */
   bare?: boolean;
 };
 
-const MARKETING_SECTIONS = [
-  { href: '/#how', label: 'How it works' },
-  { href: '/security', label: 'Security' },
-  { href: '/#limits', label: 'Limits' },
-  { href: '/#faq', label: 'FAQ' },
+const MARKETING_LINKS = [
+  { href: '/security', label: 'Security', key: 'security' },
+  { href: '/pricing', label: 'Pricing', key: 'pricing' },
 ] as const;
 
-const ease = 'duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]';
+const ease = 'duration-200 ease-[cubic-bezier(0.32,0.72,0,1)]';
 
 function navClass(active: boolean) {
   return active
@@ -46,7 +40,7 @@ function MarketingNav() {
   return (
     <nav aria-label="Primary" className="flex items-center gap-1 text-sm">
       <ul className="hidden items-center gap-1 md:flex">
-        {MARKETING_SECTIONS.map((item) => (
+        {MARKETING_LINKS.map((item) => (
           <li key={item.href}>
             <Link prefetch href={item.href} className={navClass(false)}>
               {item.label}
@@ -113,85 +107,88 @@ function AuthNav({ link }: { link: NonNullable<SiteHeaderProps['authLink']> }) {
 }
 
 /**
- * The landing and /security bar (Figma 12:97, mobile 14:67): the mark and wordmark, the
- * section links in the middle, Unlock and Create a vault on the right. Under md the section
- * links drop to a second row inside the same sticky bar, so a phone reaches every section
- * without a menu.
+ * Promoted v5.3 marketing header matching Figma `Marketing Header` (`166:2869`, tablet
+ * `167:2451`, mobile `167:2644`). Clean brand left, concise links centered, and restrained
+ * action controls right.
  */
 function LandingHeader({ current }: { current?: SiteHeaderProps['current'] }) {
-  const sectionLink = `text-muted transition-colors ${ease} hover:text-ink`;
+  const linkBase = `text-[13.5px] font-medium transition-colors ${ease} hover:text-ink no-underline`;
   return (
-    <header className="sticky top-0 z-20 border-b border-line bg-canvas">
+    <header className="sticky top-0 z-30 border-b border-line bg-base font-inter">
       <a
         href="#content"
-        className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-6 focus:z-30 focus:rounded-md focus:bg-raised focus:px-3 focus:py-2 focus:text-sm"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-6 focus:z-40 focus:rounded-md focus:bg-raised focus:px-3 focus:py-2 focus:text-sm"
       >
         Skip to content
       </a>
-      <div className="wrap flex items-center justify-between gap-2 pt-3 pb-2.5 md:h-[63px] md:py-0">
+      <div className="wrap flex h-[65px] items-center justify-between gap-4 md:h-[71px]">
         <Link
           prefetch
           href="/"
-          className="flex shrink-0 items-center gap-2 text-ink no-underline md:gap-2.5"
+          className="flex shrink-0 items-center gap-2.5 text-ink no-underline"
         >
-          {/* The phone frame (14:70) sets a 22px box but draws the 26px mark, overflowing it. */}
-          <span className="-m-[2px] md:hidden">
-            <Mark size={26} weight={2.7} title="" />
-          </span>
-          <span className="hidden md:inline">
-            <Mark size={26} weight={2.7} title="" />
-          </span>
-          <span className="text-[15px] font-semibold tracking-[-0.02em] md:text-[16px]">
-            Secrelyte
-          </span>
+          <Mark size={24} weight={2.6} title="" />
+          <span className="font-sans text-[17px] font-semibold tracking-[-0.02em]">Secrelyte</span>
         </Link>
+
         <nav aria-label="Primary" className="hidden md:block">
-          <ul className="flex items-center gap-6 text-[14px] lg:gap-8">
-            {MARKETING_SECTIONS.map((item) => {
-              const here = current === 'security' && item.href === '/security';
+          <ul className="flex items-center gap-7 lg:gap-8">
+            {MARKETING_LINKS.map((item) => {
+              const active = current === item.key;
               return (
                 <li key={item.href}>
                   <Link
                     prefetch
                     href={item.href}
-                    aria-current={here ? 'page' : undefined}
-                    className={here ? 'font-medium text-ink' : sectionLink}
+                    aria-current={active ? 'page' : undefined}
+                    className={`${linkBase} ${active ? 'text-ink' : 'text-muted'}`}
                   >
                     {item.label}
                   </Link>
                 </li>
               );
             })}
+            <li>
+              <a
+                href={REPO.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`${linkBase} text-muted`}
+              >
+                GitHub <span aria-hidden>↗</span>
+              </a>
+            </li>
           </ul>
         </nav>
-        <div className="flex shrink-0 items-center gap-3 md:gap-5">
+
+        <div className="hidden shrink-0 items-center gap-5 md:flex">
           <Link
             prefetch
             href="/login"
-            className={`${sectionLink} text-[13px] whitespace-nowrap md:text-[14px]`}
+            className="text-[13.5px] font-medium whitespace-nowrap text-muted no-underline transition-colors duration-200 hover:text-ink"
           >
             Unlock
           </Link>
           <Link
             prefetch
             href="/signup"
-            className={`inline-flex h-8 w-[118px] items-center justify-center rounded-full bg-signal text-[12px] leading-5 font-medium whitespace-nowrap text-canvas no-underline transition-[filter] ${ease} hover:brightness-110 md:h-[34px] md:w-[130px] md:text-[13px]`}
+            className="inline-flex h-[39px] items-center justify-center rounded-[8px] bg-signal px-4 text-[14px] font-semibold whitespace-nowrap text-canvas no-underline transition-[filter] duration-200 hover:brightness-110"
           >
-            Create a vault
+            Create a free vault
+          </Link>
+        </div>
+
+        <div className="flex shrink-0 items-center gap-2 md:hidden">
+          <MobileNav current={current ? `/${current}` : undefined} />
+          <Link
+            prefetch
+            href="/signup"
+            className="inline-flex h-9 items-center justify-center rounded-[8px] bg-signal px-3.5 text-[13px] font-semibold whitespace-nowrap text-canvas no-underline transition-[filter] duration-200 hover:brightness-110"
+          >
+            Create vault
           </Link>
         </div>
       </div>
-      <nav aria-label="Sections" className="md:hidden">
-        <ul className="wrap flex items-center justify-between pt-1 pb-2.5 text-[13px] leading-[normal]">
-          {MARKETING_SECTIONS.map((item) => (
-            <li key={item.href}>
-              <Link prefetch href={item.href} className={`${sectionLink} block`}>
-                {item.label}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
     </header>
   );
 }
@@ -221,8 +218,6 @@ export function SiteHeader({
     return <LandingHeader current={current} />;
   }
   return (
-    // Sticky on the long landing page and the open vault, where Lock has to stay in reach. The
-    // sign-in columns are short, and a sticky header would only cover their heading.
     <header className={`${sticky ? 'sticky top-0' : 'relative'} z-20 px-3 pt-3 sm:px-6 sm:pt-4`}>
       <a
         href="#content"

@@ -2,9 +2,8 @@ import type { Limit } from '@/lib/brand/landing-content';
 import { StatusTag } from '@/components/landing/status-tag';
 
 /**
- * Limits as open columns on a strong hairline. The landing shows three across (Figma 13:160);
- * /security shows all six in two columns (24:191), with its shorter wording. A phone shows
- * the landing's titles alone (14:197).
+ * Security limits list: 3x2 card grid on `/security` matching Figma `88:744` with an honest
+ * `Live` or `Next` status badge on all six documented limits.
  */
 export function LimitList({
   items,
@@ -20,7 +19,7 @@ export function LimitList({
       className={
         landing
           ? 'grid grid-cols-1 gap-4 md:grid-cols-3 md:gap-8'
-          : 'grid grid-cols-1 gap-x-8 gap-y-7 md:grid-cols-2'
+          : 'grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3'
       }
     >
       {items.map((item) => (
@@ -29,31 +28,33 @@ export function LimitList({
           className={
             landing
               ? 'flex flex-col gap-1.5 border-t border-line pt-[14px] md:gap-[14px] md:border-line-strong md:pt-7'
-              : 'flex flex-col gap-2.5 border-t border-line-strong pt-5'
+              : 'flex flex-col justify-between gap-3 rounded-[12px] border border-line bg-l-raised p-5'
           }
         >
-          <p className="flex items-center gap-2.5 font-mono text-[12px] leading-[normal] text-faint">
-            {item.n}
-            {!landing && item.status ? <StatusTag status={item.status} /> : null}
-          </p>
-          <h3
-            className={
-              landing
-                ? 'text-[15px] leading-[22px] font-medium text-ink md:text-[18px] md:leading-[25px] md:font-semibold'
-                : 'text-[17px] leading-[23px] font-semibold text-ink'
-            }
-          >
-            {item.title}
-          </h3>
-          <p
-            className={
-              landing
-                ? 'hidden text-[15px] leading-6 text-muted md:block'
-                : 'text-[14px] leading-[22px] text-muted'
-            }
-          >
-            {landing ? item.body : (item.securityBody ?? item.body)}
-          </p>
+          <div className="flex flex-col gap-2.5">
+            <div className="flex items-center justify-between gap-2 font-jmono text-[12px] leading-[normal] text-faint">
+              <span>{item.n}</span>
+              {!landing ? <StatusTag status={item.status ?? 'live'} /> : null}
+            </div>
+            <h3
+              className={
+                landing
+                  ? 'text-[15px] leading-[22px] font-medium text-ink md:text-[18px] md:leading-[25px] md:font-semibold'
+                  : 'text-[15px] leading-[22px] font-semibold text-ink'
+              }
+            >
+              {item.title}
+            </h3>
+            <p
+              className={
+                landing
+                  ? 'hidden text-[15px] leading-6 text-muted md:block'
+                  : 'text-[13.5px] leading-[21px] text-muted'
+              }
+            >
+              {landing ? item.body : (item.securityBody ?? item.body)}
+            </p>
+          </div>
         </li>
       ))}
     </ol>

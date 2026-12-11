@@ -385,8 +385,38 @@ export const EVIDENCE = {
 /** The page that holds the full proof, every limit and every answer. */
 export const SECURITY_PAGE = {
   href: '/security',
-  title: 'Security, verified in public.',
-  lead: 'What we test in CI, how you can inspect it in DevTools, and what zero knowledge cannot do for you.',
+  badge: 'Open core security architecture · AGPL-3.0',
+  title: 'Inspect the code. Verify every security promise.',
+  lead: 'All vault cryptography, RLS policies, and plaintext-egress tests live in the public AGPL-3.0 core repository.',
+  topCards: [
+    {
+      badge: 'Planned · Funded by Founding Pro',
+      title: 'Third-party crypto review',
+      body: 'An independent third-party audit of our key hierarchy, Argon2id/HKDF, and XChaCha20-Poly1305 AAD is planned and not yet scheduled. Reports publish unredacted here.',
+      meta: 'status: planned · unscheduled',
+      tone: 'signal' as const,
+      href: '/pricing#pro',
+      external: false,
+    },
+    {
+      badge: '100% branch coverage · Live',
+      title: 'Open-core crypto & CI tests',
+      body: 'Reproduce locally: 63 crypto tests at 100% branch coverage, 105 pgTAP RLS tests as a real second user, and Playwright network egress checks.',
+      meta: 'github.com/ayobamy/secrelyte',
+      tone: 'sealed' as const,
+      href: REPO.href,
+      external: true,
+    },
+    {
+      badge: '/.well-known/security.txt · Live',
+      title: 'Vulnerability disclosure',
+      body: 'Report security issues directly through our documented security.txt contact and coordinated disclosure policy before public writeups.',
+      meta: '/.well-known/security.txt',
+      tone: 'sealed' as const,
+      href: '/.well-known/security.txt',
+      external: false,
+    },
+  ] as const,
   requestLabel: 'Outbound request: POST /rest/v1/secrets',
   requestLines: [
     'key_name     STRIPE_SECRET_KEY',
@@ -401,7 +431,7 @@ export const SECURITY_PAGE = {
   ],
   checksTitle: 'Four checks that gate every deploy.',
   checkLabel: 'Verification step',
-  limitsTitle: 'All six limits of zero knowledge.',
+  limitsTitle: 'Six limits, stated plainly.',
   faqTitle: 'All nine questions, with direct anchors.',
   evidenceLink: 'How to check each one on /security',
   limitsLink: 'All six limits',
@@ -561,4 +591,459 @@ export const FOOTER = {
   line: 'We cannot read your secrets. If you lose the password and the recovery kit, the data is gone. That is the product, not a disclaimer.',
   mobileLine:
     'We cannot read your secrets. If you lose the password and the recovery kit, the data is gone.',
+} as const;
+
+/**
+ * Promoted v5.3 Marketing Website baseline data (Figma node 188:2498 / 166:2868),
+ * preserving all capability ledger, voice, and honesty invariants.
+ */
+export const V53_HERO = {
+  primaryCta: 'Create a free vault',
+  secondaryCta: 'View source on GitHub',
+  microcopy: 'Open core · Self-hostable · Free for individuals.',
+  frameCrumb: 'Vault / Stripe · Production',
+  demoBadge: 'Demo data',
+  browserLabel: 'Your browser',
+  envs: ['Production', 'Staging', 'Dev'] as const,
+  serverLabel: 'What our server receives',
+  idleNote: 'Auto-locks after 15 min idle',
+  serverRows: [
+    { label: 'Master password', value: 'Never sent', tone: 'sealed' },
+    { label: 'Secret value', value: 'Encrypted ciphertext', tone: 'sealed' },
+    { label: 'Product & key names', value: 'Readable metadata', tone: 'secondary' },
+  ],
+  payloadLines: [
+    'POST /rest/v1/secrets -> 201',
+    '{',
+    `  "key_name": "${DEMO_KEY_NAME}",`,
+    `  "nonce": "${DEMO_NONCE}",`,
+    `  "ciphertext": "${DEMO_CIPHER}"`,
+    '}',
+  ],
+  serverFootnote: 'Verify in your browser Network tab. Plaintext never crosses.',
+} as const;
+
+export const V53_PRIVATE_TODAY = {
+  title: 'Private by architecture. Ready today.',
+  lead: 'Organize keys by product and environment, reveal one value at a time, and inspect every security check in public CI.',
+  products: [
+    {
+      name: 'Stripe',
+      count: 3,
+      rows: [
+        { key: DEMO_KEY_NAME, version: 'v3', cipher: DEMO_CIPHER },
+        { key: 'STRIPE_WEBHOOK_SECRET', version: 'v1', cipher: '19fa0c72b84e…' },
+        { key: 'STRIPE_RESTRICTED_KEY', version: 'v2', cipher: 'a91c5f07e2b3…' },
+      ],
+    },
+    {
+      name: 'Postgres',
+      count: 2,
+      rows: [
+        { key: 'DATABASE_URL', version: 'v4', cipher: '4d82e109c7ab…' },
+        { key: 'POSTGRES_READONLY_URL', version: 'v1', cipher: 'f193b8a204cd…' },
+      ],
+    },
+    {
+      name: 'Resend',
+      count: 1,
+      rows: [{ key: 'RESEND_API_KEY', version: 'v2', cipher: '9b44e0a1c782…' }],
+    },
+    {
+      name: 'Vercel',
+      count: 2,
+      rows: [
+        { key: 'VERCEL_OIDC_SECRET', version: 'v1', cipher: '3c8f11d902be…' },
+        { key: 'EDGE_CONFIG_TOKEN', version: 'v2', cipher: '6e21a90c4f71…' },
+      ],
+    },
+  ],
+  featureTitle: 'Organize by product. Reveal one key for 30 seconds.',
+  featureBody:
+    'Filter secrets across Production, Staging, and Dev without exposing values. When you inspect one key, a 30-second countdown hides it automatically, Esc clears it sooner, and 15 minutes idle locks the vault.',
+  recoveryTitle: 'Save your 24-word recovery kit, confirm three words.',
+  recoveryBody:
+    'At signup, your browser generates a 24-word BIP-39 PDF. Confirming three selected words opens your vault so recovery exists before you store secrets.',
+  recoveryWords: [
+    { index: 'Word 04', word: 'anchor' },
+    { index: 'Word 11', word: 'harbor' },
+    { index: 'Word 19', word: 'timber' },
+  ] as const,
+  ciTitle: 'Tested in public CI. Honest about its limits.',
+  ciBody:
+    'Zero-plaintext egress (e2e/no-plaintext-egress.spec.ts), 105 RLS tests as a second user (supabase/tests/02_rls.sql), 63 crypto tests at 100% branch coverage (services/crypto/), and strict CSP (lib/security-headers.ts).',
+  auditNote:
+    'Internal CI vs. Independent Audit: An independent third-party audit is planned and not yet scheduled.',
+  securityLink: 'Read security architecture & all 6 limits on /security',
+} as const;
+
+export const V53_SECURITY_ARCH = {
+  title: 'Security starts on your device.',
+  lead: 'Before a secret ever touches the network, your browser derives a device-only key and seals the value. Our servers store ciphertext alongside the minimal metadata needed to organize your vault.',
+  boundaryLeft: 'Your device · Browser memory',
+  boundaryCenter: 'Trust boundary · Plaintext stops here',
+  boundaryCenterShort: 'Trust boundary · Plaintext stops',
+  boundaryRight: 'Secrelyte server · Postgres RLS',
+  stages: [
+    {
+      num: '01',
+      title: 'Entered in your browser',
+      desc: 'You type your master password and secret value locally. Neither leaves browser memory.',
+      trace: `password + ${DEMO_SECRET.slice(0, 17)}…`,
+      tone: 'exposed',
+    },
+    {
+      num: '02',
+      title: 'Encrypted locally before upload',
+      desc: 'Argon2id and HKDF split a login key from a device-only encryption key in a Web Worker. XChaCha20-Poly1305 seals the secret with a 24-byte nonce bound to product, ID, and version.',
+      trace: 'Vault key stays in local memory',
+      tone: 'sealed',
+    },
+    {
+      num: '03',
+      title: 'Only ciphertext crosses the boundary',
+      desc: 'Plaintext is stripped before a network request leaves your tab. Only authenticated ciphertext, a nonce, and non-secret routing fields reach the API.',
+      trace: 'ciphertext + nonce -> HTTPS',
+      tone: 'sealed',
+    },
+  ] as const,
+  encryptedGroup: {
+    title: 'Encrypted secret values',
+    subtitle: 'Unreadable to Secrelyte servers',
+    rows: [
+      { key: 'ciphertext', value: DEMO_CIPHER, sealed: true },
+      { key: 'nonce', value: DEMO_NONCE, sealed: true },
+      { key: 'master_key', value: 'never stored', sealed: false },
+    ],
+  },
+  metadataGroup: {
+    title: 'Readable metadata',
+    subtitle: 'Used to list and isolate your vault',
+    rows: [
+      { key: 'product', value: 'Stripe', primary: true },
+      { key: 'key_name', value: DEMO_KEY_NAME, primary: true },
+      { key: 'environment', value: 'Production · v3', primary: false },
+      { key: 'isolation', value: 'Postgres RLS (forced)', primary: false },
+    ],
+  },
+  footnote:
+    'Row Level Security isolates every account in Postgres. Losing both your password and 24-word recovery kit makes stored ciphertext permanently unrecoverable.',
+  linkLabel: 'Inspect full threat model on /security',
+} as const;
+
+export const V53_NEXT_WORKFLOWS = {
+  title: 'Next: sharing across clients, teams, and agents.',
+  lead: 'Secrelyte starts as a private browser vault today. Next, we are adding controlled sharing, client handovers, leak prevention, and scoped coding-agent access.',
+  items: [
+    {
+      title: 'Expiring share links & client requests',
+      status: 'next' as const,
+      desc: 'Send view-limited links verified by email code, or collect client API keys encrypted directly in their browser without requiring a client account.',
+    },
+    {
+      title: 'Scoped AI agent access',
+      status: 'next' as const,
+      desc: 'Approve short-lived CLI and coding-agent runs from your phone with automatic 15-minute expiry while keeping secret values out of prompts and logs.',
+    },
+    {
+      title: 'Exact-match leak prevention',
+      status: 'next' as const,
+      desc: 'Local pre-commit and coding-agent hooks check diffs against a device-only keyed hash of your vault values (keep gitleaks for outside keys).',
+    },
+    {
+      title: 'Client engagements & handover',
+      status: 'next' as const,
+      desc: 'Track every key shared during a project, revoke active links in one confirmed step, complete provider rotation checklists, and export a tamper-evident log.',
+    },
+  ],
+} as const;
+
+export const V53_PRICING = {
+  title: 'Charge humans, never agents.',
+  lead: 'Start free with the live browser vault. Annual billing saves 17% on Pro; Studio and Team remain billed monthly.',
+  monthlyLabel: 'Monthly',
+  annualLabel: 'Annual (Pro -17%)',
+  cards: [
+    {
+      id: 'free',
+      name: 'Free',
+      monthlyPrice: '$0',
+      monthlyUnit: '/ forever',
+      annualPrice: '$0',
+      annualUnit: '/ forever',
+      subtitle: 'Personal browser vault live today',
+      recommended: false,
+      bullets: [
+        { text: 'Browser vault & 24-word kit (Live)', live: true },
+        { text: '5 shares & 2 requests / mo (Next)', live: false },
+        { text: '1 leak guard project (Next)', live: false },
+      ],
+      cta: 'Create a free vault',
+      href: '/signup',
+      external: false,
+    },
+    {
+      id: 'pro',
+      name: 'Pro',
+      monthlyPrice: '$8',
+      monthlyUnit: '/ mo ($80/yr)',
+      annualPrice: '$80',
+      annualUnit: '/ year · $6.67/mo',
+      subtitle: 'Solo developers sharing & automating',
+      annualSubtitle: 'Save 17% with annual billing',
+      recommended: true,
+      bullets: [
+        { text: 'Browser vault & 24-word kit (Live)', live: true },
+        { text: 'Unlimited shares, requests & CLI (Next)', live: false },
+        { text: 'Scoped agent access & 1-yr audit (Next)', live: false },
+      ],
+      cta: 'Start free, upgrade to Pro',
+      href: '/signup',
+      external: false,
+    },
+    {
+      id: 'studio',
+      name: 'Studio',
+      monthlyPrice: '$24',
+      monthlyUnit: '/ mo flat (5 seats)',
+      annualPrice: '$24',
+      annualUnit: '/ mo flat (5 seats)',
+      subtitle: 'Agencies · Billed monthly',
+      recommended: false,
+      bullets: [
+        { text: 'Up to 5 human seats', live: false },
+        { text: 'Engagements & handover (Next)', live: false },
+        { text: 'Shared team vaults & audit log (Next)', live: false },
+      ],
+      cta: 'Explore Studio',
+      href: '/pricing#studio',
+      external: false,
+    },
+    {
+      id: 'self-host',
+      name: 'Self-host',
+      monthlyPrice: '$0',
+      monthlyUnit: 'AGPL-3.0',
+      annualPrice: '$0',
+      annualUnit: 'AGPL-3.0',
+      subtitle: 'Docker + Postgres open core',
+      recommended: false,
+      bullets: [
+        { text: 'Open-core vault & Postgres RLS (Live)', live: true },
+        { text: 'Community GitHub support', live: false },
+        { text: 'Core sharing & leak guard (Next)', live: false },
+      ],
+      cta: 'Self-host guide',
+      href: REPO.href,
+      external: true,
+    },
+  ],
+  footnote:
+    'Team ($7/user/mo for 6+ seats, billed monthly) on /pricing · Founding Pro pre-sale (100 spots): $60 yr 1 funds planned audit.',
+  compareLabel: 'Compare all plans on /pricing',
+} as const;
+
+export const V53_LANDING_FAQ = [
+  {
+    anchor: 'read-secrets',
+    q: 'Can Secrelyte read my secrets?',
+    a: 'No. Your master password never leaves your browser. Argon2id (Web Worker) and HKDF derive a local encryption key on your device, and XChaCha20-Poly1305 seals each secret before upload.',
+    security:
+      'No. Your master password never leaves your browser. Argon2id and HKDF derive keys locally, and XChaCha20-Poly1305 seals each secret before upload.',
+  },
+  {
+    anchor: 'recovery-kit',
+    q: 'What happens if I lose my password and recovery kit?',
+    a: 'Your stored ciphertext is permanently unrecoverable. Neither Secrelyte nor billing support can decrypt or reset your vault without those credentials.',
+    security:
+      'Your stored ciphertext is permanently unrecoverable. Nobody can decrypt or reset your vault.',
+  },
+  {
+    anchor: 'share-links',
+    q: 'Which features are live today versus coming next?',
+    a: 'Live today: encrypted personal vault, 24-word recovery kit, 30s reveal timer, and 15-minute idle lock. Coming Next: expiring share links, request links, scoped AI agent access, leak guard hooks, and agency handovers.',
+    security:
+      'Live today: encrypted vault, 24-word kit, 30s reveal, 15-min idle lock. Next: share links, requests, scoped AI agent access, leak guard, engagements.',
+  },
+] as const;
+
+export const V53_CLOSING = {
+  title: 'Your secrets, in the light.',
+  continuation: 'Our server, in the dark.',
+  lead: 'Create a free vault in your browser, save your 24-word recovery kit, confirm three words, and encrypt your first secret.',
+  primaryCta: 'Create a free vault',
+} as const;
+
+export const PRICING_PAGE = {
+  badge: 'Open core (AGPL-3.0 + hosted cloud)',
+  title: 'Simple pricing. Charge humans, never agents.',
+  lead: 'Start free. Pay when credentials cross client, contractor, or AI agent boundaries. Zero-knowledge encryption stays identical across every plan.',
+  presaleBadge: 'Founding member pre-sale',
+  presaleLimit: '100 spots only',
+  presaleCopy:
+    '$60 for your first year of Pro (reg. $80/yr). Funds our planned third-party crypto audit.',
+  presaleCta: 'Claim Founding Pro ($60)',
+  plans: [
+    {
+      id: 'free',
+      name: 'Free',
+      monthlyPrice: '$0',
+      monthlyUnit: 'forever for individuals',
+      annualPrice: '$0',
+      annualUnit: 'forever for individuals',
+      cta: 'Create a vault',
+      href: '/signup',
+      external: false,
+      recommended: false,
+      bullets: [
+        { text: 'Encrypted vault + 24-word recovery kit (Live)', live: true },
+        { text: '5 share links / month (Next)', live: false },
+        { text: '2 request links / month (Next)', live: false },
+        { text: 'Leak guard on 1 project (Next)', live: false },
+        { text: 'Zero-knowledge verified client-side (Live)', live: true },
+      ],
+    },
+    {
+      id: 'pro',
+      name: 'Pro',
+      monthlyPrice: '$8',
+      monthlyUnit: 'per month ($80 / year)',
+      annualPrice: '$80',
+      annualUnit: 'per year ($6.67 / mo, save 17%)',
+      cta: 'Start Pro',
+      href: '/signup',
+      external: false,
+      recommended: true,
+      bullets: [
+        { text: 'Unlimited share & request links (Next)', live: false },
+        { text: 'CLI & local encrypted cache (Next)', live: false },
+        { text: 'Scoped AI agent grants, agents free (Next)', live: false },
+        { text: 'Leak guard across all projects (Next)', live: false },
+        { text: '1-year hash-chained audit history (Next)', live: false },
+      ],
+    },
+    {
+      id: 'studio',
+      name: 'Studio',
+      monthlyPrice: '$24',
+      monthlyUnit: 'flat / month, up to 5 seats (monthly only)',
+      annualPrice: '$24',
+      annualUnit: 'flat / month, up to 5 seats (monthly only)',
+      cta: 'Start Studio',
+      href: '/signup',
+      external: false,
+      recommended: false,
+      bullets: [
+        { text: 'Everything in Pro, up to 5 people (Next)', live: false },
+        { text: 'Client engagements & 1-click offboard (Next)', live: false },
+        { text: 'Client handover between accounts (Next)', live: false },
+        { text: 'Exportable audit proof PDF/JSON (Next)', live: false },
+        { text: 'Shared team vaults in commercial edition (Next)', live: false },
+      ],
+    },
+    {
+      id: 'team',
+      name: 'Team',
+      monthlyPrice: '$7',
+      monthlyUnit: 'per user / month (6+ seats, monthly only)',
+      annualPrice: '$7',
+      annualUnit: 'per user / month (6+ seats, monthly only)',
+      cta: 'Choose Team',
+      href: '/signup',
+      external: false,
+      recommended: false,
+      bullets: [
+        { text: 'Everything in Studio for 6+ seats (Next)', live: false },
+        { text: 'Role-based access control (Next)', live: false },
+        { text: 'Shared team vaults (Next)', live: false },
+        { text: 'SAML / SSO on roadmap (Next)', live: false },
+        { text: 'Unlimited machines & AI agents (Next)', live: false },
+      ],
+    },
+    {
+      id: 'self-host',
+      name: 'Self-host',
+      monthlyPrice: '$0',
+      monthlyUnit: 'AGPL-3.0 open core',
+      annualPrice: '$0',
+      annualUnit: 'AGPL-3.0 open core',
+      cta: 'View repo on GitHub',
+      href: REPO.href,
+      external: true,
+      recommended: false,
+      bullets: [
+        { text: 'Run with Docker + Postgres (Live)', live: true },
+        { text: 'Full crypto core, sharing & request links (Next)', live: false },
+        { text: 'CLI, leak guard & local cache (Next)', live: false },
+        { text: 'Audit log (Next) & core vault UI (Live)', live: false },
+        { text: 'Community GitHub support only', live: false },
+      ],
+    },
+  ],
+  faqTitle: 'Billing & zero-knowledge FAQ',
+  faqLead: 'Plain answers about taxes, agent seats, cancellations, and self-hosting.',
+  faqs: [
+    {
+      n: '01.',
+      q: 'Do you charge per AI agent or machine identity?',
+      a: 'Never. You pay per human seat only. Machine identities, CI runners, and AI agent grants will not carry per-agent fees when those Next workflows launch.',
+    },
+    {
+      n: '02.',
+      q: 'What happens to my secrets if I cancel a paid plan?',
+      a: 'Nothing is deleted automatically. Your vault remains encrypted and accessible under Free tier limits, and existing secrets stay intact.',
+    },
+    {
+      n: '03.',
+      q: 'How are sales tax, VAT, and invoices handled?',
+      a: 'A Merchant of Record (Polar, Paddle, or Lemon Squeezy, to be finalized before billing launch) will collect global VAT/sales tax and issue invoices without Secrelyte handling payment card numbers.',
+    },
+    {
+      n: '04.',
+      q: 'What is open core (AGPL-3.0) vs hosted commercial features?',
+      a: 'The personal browser vault, cryptography, core sharing, and self-hosting live in the AGPL-3.0 open-source repository. Commercial agency and team workflows (engagements, handovers, RBAC shared vaults) sit under commercial terms.',
+    },
+    {
+      n: '05.',
+      q: 'What happens if I lose both my password and recovery kit?',
+      a: 'Your stored ciphertext is gone permanently. Billing support can cancel a subscription, never reset or read an encrypted vault.',
+    },
+  ],
+} as const;
+
+export const LEGAL_PAGE = {
+  title: 'Legal, EU DPA & zero-knowledge terms',
+  subtitle:
+    'Effective date: Pending owner confirmation · Legal entity: Pending entity registration · EU data hosting: Frankfurt / Dublin',
+  downloadCta: 'DPA PDF (pending legal entity)',
+  pills: [
+    { id: 'zk-clause', label: 'Zero-Knowledge Clause' },
+    { id: 'terms', label: 'Terms of Service' },
+    { id: 'privacy', label: 'Privacy Policy' },
+    { id: 'dpa', label: 'EU Data Processing Addendum (DPA)' },
+  ],
+  zkClauseTitle: 'Plain-language zero-knowledge data-loss clause',
+  zkClauseBody:
+    'If you lose both your master password and your 24-word recovery kit, your vault data is permanently gone. Billing support can cancel a subscription, never reset or read an encrypted vault.',
+  termsTitle: 'Terms of Service & Limitation of Liability',
+  termsItems: [
+    '1. Account responsibility: Users encrypt production secrets client-side and maintain offline backups of their 24-word recovery kit.',
+    '2. Liability cap: To the maximum extent permitted by law, aggregate liability of the operating legal entity (pending confirmation) for direct damages is capped at fees paid in the prior 12 months.',
+    '3. Open core notice: Core vault software is licensed under AGPL-3.0; hosted Pro, Studio, and Team features follow commercial subscription terms.',
+  ],
+  subprocessorsTitle: 'EU Data Residency & Subprocessors',
+  subprocessorsLead:
+    'Account metadata, ciphertext blobs, and auth records are structured for EU hosting with zero third-party analytics scripts on vault or share pages.',
+  subprocessors: [
+    { name: 'Supabase (EU)', detail: 'Encrypted DB & Auth · EU-Central' },
+    { name: 'Vercel', detail: 'App hosting · Zero plaintext storage' },
+    { name: 'Resend', detail: 'Transactional & planned OTP delivery emails' },
+    { name: 'Merchant of Record', detail: 'Polar / Paddle / Lemon Squeezy (pending selection)' },
+  ],
+  privacyTitle: 'Privacy Policy & Cryptography Scope',
+  privacyItems: [
+    'Plaintext master passwords and secret values never cross into server logs or application databases.',
+    'Product names, key names, version counters, and timestamps are readable metadata used to organize your vault.',
+    'Security vulnerability reports go to security@secrelyte.app (PGP key fingerprint published in /.well-known/security.txt once finalized).',
+  ],
 } as const;

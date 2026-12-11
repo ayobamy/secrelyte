@@ -1,41 +1,39 @@
-import { FAQ, LANDING_FAQ, SECURITY_PAGE } from '@/lib/brand/landing-content';
+import Link from 'next/link';
 import { Closing } from '@/components/landing/closing';
 import { FaqList } from '@/components/landing/faq-list';
-import { TextLink } from '@/components/landing/text-link';
+import { V53_LANDING_FAQ } from '@/lib/brand/landing-content';
 
 /**
- * Chapter 8 (Figma 13:173, mobile 14:209): five questions, heading left and answers right,
- * a link to all nine on /security, then the light closing panel.
+ * Promoted v5.3 Chapter 6 & Closing CTA (`166:3125` + `166:3150`):
+ * three hairline accordion questions above the contrasting `#E9EAEE` closing conversion block.
  */
 export function Faq() {
   return (
     <section
       id="faq"
       aria-labelledby="faq-title"
-      className="wrap flex flex-col gap-6 pt-[68px] pb-11 md:gap-24 md:pt-32 md:pb-24 lg:gap-32 lg:pt-[168px] lg:pb-[120px]"
+      className="border-t border-line py-12 md:py-16 xl:py-24"
     >
-      <div className="flex flex-col gap-6 lg:flex-row lg:gap-16">
-        <div data-reveal className="flex flex-col gap-4 lg:w-[380px] lg:shrink-0">
-          <h2
-            id="faq-title"
-            className="text-[28px] leading-[33px] font-semibold tracking-[-0.025em] text-ink md:text-[40px] md:leading-[44px] md:tracking-[-0.03em] lg:max-w-[380px]"
-          >
-            {/* The frame breaks after the comma on desktop. */}
-            <span className="lg:block">{FAQ.title.split(' ')[0]}</span>{' '}
-            {FAQ.title.split(' ').slice(1).join(' ')}
-          </h2>
-          <p className="hidden max-w-[340px] text-[16px] leading-6 text-muted md:block">
-            {FAQ.lead}
-          </p>
-          <p className="hidden md:block">
-            <TextLink href={`${SECURITY_PAGE.href}#faq`}>{SECURITY_PAGE.faqLink}</TextLink>
-          </p>
+      <div className="wrap flex flex-col gap-12 xl:gap-20">
+        <div className="flex flex-col gap-6">
+          <div className="flex flex-col justify-between gap-3 md:flex-row md:items-end">
+            <h2 id="faq-title" className="l-chapter">
+              Questions, answered plainly.
+            </h2>
+            <Link
+              prefetch
+              href="/security#faq"
+              className="shrink-0 text-[13.5px] font-medium text-signal-ink no-underline hover:underline"
+            >
+              All 9 answers on /security <span aria-hidden>→</span>
+            </Link>
+          </div>
+
+          <FaqList items={V53_LANDING_FAQ} />
         </div>
-        <div className="min-w-0 flex-1 lg:max-w-[716px]">
-          <FaqList items={LANDING_FAQ} />
-        </div>
+
+        <Closing />
       </div>
-      <Closing />
     </section>
   );
 }

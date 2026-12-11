@@ -1,8 +1,9 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import '../landing.css';
 import { Closing } from '@/components/landing/closing';
 import { repoHref } from '@/components/landing/evidence';
-import { inter } from '@/components/landing/fonts';
+import { inter, jetbrainsMono } from '@/components/landing/fonts';
 import { LimitList } from '@/components/landing/limit-list';
 import { QuietLive } from '@/components/landing/quiet-live';
 import { RevealOnScroll } from '@/components/landing/reveal-on-scroll';
@@ -15,7 +16,7 @@ export const metadata: Metadata = {
   description: SECURITY_PAGE.lead,
 };
 
-/** Hero panel (Figma 24:120): the request a browser sends, and the CI jobs that gate deploys. */
+/** Hero proof panel: outbound request payload alongside CI workflows that gate merges. */
 function ProofPanel() {
   return (
     <div className="grid overflow-hidden rounded-[14px] border border-line bg-inset font-inter leading-[normal] lg:h-[212px] lg:grid-cols-[minmax(0,560fr)_minmax(0,600fr)]">
@@ -51,31 +52,108 @@ function ProofPanel() {
 }
 
 /**
- * The full record behind the landing page (Figma Desktop Security 1440): the four checks that
- * gate every deploy, each with its file and how to verify it, all six limits, and all nine
- * answers with direct anchors. Every capability keeps its Live or Next label here too.
+ * Promoted `/security` route matching Figma `Security & Audits / Desktop (1440)` (`88:744`) while
+ * preserving the full verified CI proof panel, `#evidence` checks, `#limits` 3x2 grid, and
+ * `#faq` nine anchored answers. Every capability keeps its honest Live or Next/Planned status.
  */
 export default function SecurityPage() {
   return (
-    <div className={`landing ${inter.variable} relative flex min-h-full flex-col bg-base text-ink`}>
+    <div
+      className={`landing ${inter.variable} ${jetbrainsMono.variable} relative flex min-h-full flex-col bg-base text-ink`}
+    >
       <SiteHeader current="security" />
       <main id="content" className="flex-1">
         <section
           aria-labelledby="security-title"
-          className="wrap flex flex-col gap-6 pt-14 pb-6 md:pt-[88px]"
+          className="wrap flex flex-col gap-6 pt-12 pb-6 md:pt-20"
         >
-          <h1
-            id="security-title"
-            className="settle max-w-[780px] text-[36px] leading-10 font-semibold tracking-[-0.035em] text-ink md:text-[60px] md:leading-16 md:tracking-[-0.04em]"
-          >
+          <div>
+            <span className="inline-flex items-center gap-2 rounded-full border border-line bg-inset px-3 py-1 text-[12px] font-medium text-sealed-ink">
+              <span aria-hidden className="size-1.5 rounded-full bg-sealed-ink" />
+              {SECURITY_PAGE.badge}
+            </span>
+          </div>
+          <h1 id="security-title" className="l-chapter max-w-[900px]">
             {SECURITY_PAGE.title}
           </h1>
-          <p className="settle settle-delay-1 max-w-[640px] text-[15px] leading-[23px] text-muted md:text-[18px] md:leading-[27px]">
+          <p className="max-w-[700px] text-[15px] leading-[23px] text-muted md:text-[17px] md:leading-[26px]">
             {SECURITY_PAGE.lead}
           </p>
-          <div className="settle settle-delay-2">
-            <ProofPanel />
+
+          <div className="grid grid-cols-1 gap-4 pt-2 md:grid-cols-3">
+            {SECURITY_PAGE.topCards.map((card) => (
+              <div
+                key={card.title}
+                className={`flex flex-col justify-between gap-4 rounded-[12px] border p-5 ${
+                  card.tone === 'signal'
+                    ? 'border-l-signal-line bg-inset'
+                    : 'border-line bg-l-raised'
+                }`}
+              >
+                <div className="flex flex-col gap-2.5">
+                  <div>
+                    <span
+                      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[12px] font-medium ${
+                        card.tone === 'signal'
+                          ? 'border-l-signal-line bg-canvas text-signal-ink'
+                          : 'border-line bg-inset text-sealed-ink'
+                      }`}
+                    >
+                      <span
+                        aria-hidden
+                        className={`size-1.5 rounded-full ${
+                          card.tone === 'signal' ? 'bg-signal' : 'bg-sealed-ink'
+                        }`}
+                      />
+                      {card.badge}
+                    </span>
+                  </div>
+                  <h2 className="font-display text-[17px] font-medium text-ink">{card.title}</h2>
+                  <p className="text-[13.5px] leading-[21px] text-muted">{card.body}</p>
+                </div>
+                {card.external ? (
+                  <a
+                    href={card.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-jmono text-[12px] text-sealed-ink no-underline hover:underline"
+                  >
+                    {card.meta} <span aria-hidden>↗</span>
+                  </a>
+                ) : card.href.endsWith('.txt') ? (
+                  <a
+                    href={card.href}
+                    className="font-jmono text-[12px] text-sealed-ink no-underline hover:underline"
+                  >
+                    {card.meta}
+                  </a>
+                ) : (
+                  <Link
+                    prefetch
+                    href={card.href}
+                    className={`font-jmono text-[12px] no-underline hover:underline ${
+                      card.tone === 'signal' ? 'text-signal-ink' : 'text-sealed-ink'
+                    }`}
+                  >
+                    {card.meta}
+                  </Link>
+                )}
+              </div>
+            ))}
           </div>
+
+          <ProofPanel />
+        </section>
+
+        <section
+          id="limits"
+          aria-labelledby="limits-title"
+          className="wrap flex flex-col gap-6 pt-12 md:pt-16"
+        >
+          <h2 id="limits-title" className="l-subhead">
+            {SECURITY_PAGE.limitsTitle}
+          </h2>
+          <LimitList items={LIMITS.items} variant="security" />
         </section>
 
         <section
@@ -117,17 +195,6 @@ export default function SecurityPage() {
               </li>
             ))}
           </ol>
-        </section>
-
-        <section
-          id="limits"
-          aria-labelledby="limits-title"
-          className="wrap flex flex-col gap-7 pt-16 md:pt-[84px]"
-        >
-          <h2 id="limits-title" className="l-subhead">
-            {SECURITY_PAGE.limitsTitle}
-          </h2>
-          <LimitList items={LIMITS.items} variant="security" />
         </section>
 
         <section

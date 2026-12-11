@@ -1,36 +1,44 @@
-import { CLOSING } from '@/lib/brand/landing-content';
-import { PrimaryLink, SecondaryLink } from '@/components/landing/cta';
+import Link from 'next/link';
+import { V53_CLOSING } from '@/lib/brand/landing-content';
 
 /**
- * The closing, literally: a light panel set into the dark page (Figma 13:211, 24:274 and
- * 14:236). Your secrets, in the light; our server, in the dark around it.
+ * Promoted v5.3 Closing Conversion Section (`166:3150` desktop, `167:2613` tablet, `167:2785`
+ * mobile): stepped-down light panel (`#E9EAEE`) with Geist Medium 500 typography.
  */
 export function Closing({ size = 'landing' }: { size?: 'landing' | 'security' }) {
   const landing = size === 'landing';
   return (
     <div
       data-reveal
-      className={`light-panel flex flex-col items-start gap-4 rounded-[14px] border border-light-line-strong bg-closing px-6 py-9 md:flex-row md:items-end md:justify-between md:gap-10 ${landing ? 'md:p-12 lg:p-[72px]' : 'md:px-12 md:py-12 lg:px-16 lg:py-14'}`}
+      className={`light-panel flex flex-col items-start justify-between gap-6 rounded-[12px] border border-light-line-strong bg-closing px-5 py-7 md:flex-row md:items-center md:gap-10 ${
+        landing ? 'md:px-12 md:py-12 xl:px-14 xl:py-14' : 'md:px-10 md:py-10'
+      }`}
     >
-      <div className={`flex flex-col ${landing ? 'gap-4 md:gap-[18px]' : 'gap-4 md:gap-3'}`}>
-        <h2
-          id="closing-title"
-          className={`max-w-[640px] text-[30px] leading-[34px] font-semibold tracking-[-0.03em] text-light-ink md:tracking-[-0.035em] ${landing ? 'md:text-[44px] md:leading-[48px] lg:text-[52px] lg:leading-[56px]' : 'md:text-[44px] md:leading-[48px]'}`}
-        >
-          <span className="block">{CLOSING.title}</span>{' '}
-          <span className="block text-light-muted">{CLOSING.continuation}</span>
+      <div className="flex max-w-[600px] flex-col gap-3">
+        <h2 id="closing-title" className="l-closing-title">
+          <span className="block text-light-ink">{V53_CLOSING.title}</span>
+          <span className="block text-light-muted">{V53_CLOSING.continuation}</span>
         </h2>
-        <p
-          className={`max-w-[490px] text-[14px] leading-[22px] text-light-muted ${landing ? 'md:text-[16px] md:leading-[26px]' : 'md:max-w-[480px] md:text-[15px] md:leading-6'}`}
-        >
-          {CLOSING.lead}
+        <p className="text-[14px] leading-[22px] text-light-muted md:text-[15px] md:leading-[23px]">
+          {V53_CLOSING.lead}
         </p>
       </div>
-      <div className="flex shrink-0 flex-wrap gap-2.5 min-[380px]:flex-nowrap md:gap-3">
-        <PrimaryLink href="/signup">Create a vault</PrimaryLink>
-        <SecondaryLink href="/login" tone="light">
-          Unlock your vault
-        </SecondaryLink>
+
+      <div className="flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row sm:items-center md:shrink-0 md:gap-3">
+        <Link
+          prefetch
+          href="/signup"
+          className="inline-flex h-11 items-center justify-center rounded-[8px] bg-light-ink px-5 text-[14px] font-semibold whitespace-nowrap text-closing no-underline transition-opacity duration-200 hover:opacity-90"
+        >
+          {V53_CLOSING.primaryCta}
+        </Link>
+        <Link
+          prefetch
+          href="/login"
+          className="inline-flex h-11 items-center justify-center rounded-[8px] border border-light-line-strong bg-paper px-5 text-[14px] font-medium whitespace-nowrap text-light-ink no-underline transition-colors duration-200 hover:bg-base"
+        >
+          Unlock existing vault
+        </Link>
       </div>
     </div>
   );

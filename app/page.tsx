@@ -1,36 +1,32 @@
 import './landing.css';
-import { AssistantSection } from '@/components/landing/assistant-section';
-import { ComingNext } from '@/components/landing/coming-next';
-import { Evidence } from '@/components/landing/evidence';
 import { Faq } from '@/components/landing/faq';
-import { inter } from '@/components/landing/fonts';
-import { Guarantee } from '@/components/landing/guarantee';
+import { inter, jetbrainsMono } from '@/components/landing/fonts';
 import { Hero } from '@/components/landing/hero';
-import { Limits } from '@/components/landing/limits';
-import { LiveToday } from '@/components/landing/live-today';
+import { NextWorkflows } from '@/components/landing/next-workflows';
+import { PricingSummary } from '@/components/landing/pricing-summary';
+import { PrivateToday } from '@/components/landing/private-today';
 import { RevealOnScroll } from '@/components/landing/reveal-on-scroll';
+import { SecurityArchitecture } from '@/components/landing/security-architecture';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
 
 /**
- * The landing page, as the Figma file draws it (Desktop Landing 1440, Mobile Landing 390):
- * the product in an app frame, the guarantee as one split instrument, the two steps that ship
- * today, the two that are Next, the assistant (Next), the tested evidence, the three sharpest
- * limits, then five questions and the light closing panel. /security holds the full proof,
- * all six limits and all nine answers. Every capability is labelled Live or Next.
+ * Promoted v5.3 Landing Page implementing Figma `Marketing Website - Production (v5.3)`
+ * (`Landing / Desktop (1440)` node 166:2868 and responsive variants 1920..320). Every planned
+ * capability is explicitly labelled Next and separated from today's Live browser vault.
  */
 export default function Home() {
   return (
-    <div className={`landing ${inter.variable} relative flex min-h-full flex-col bg-base text-ink`}>
+    <div
+      className={`landing ${inter.variable} ${jetbrainsMono.variable} relative flex min-h-full flex-col bg-base text-ink`}
+    >
       <SiteHeader />
       <main id="content" className="flex-1">
         <Hero />
-        <Guarantee />
-        <LiveToday />
-        <ComingNext />
-        <AssistantSection />
-        <Evidence />
-        <Limits />
+        <PrivateToday />
+        <SecurityArchitecture />
+        <NextWorkflows />
+        <PricingSummary />
         <Faq />
       </main>
       <SiteFooter />

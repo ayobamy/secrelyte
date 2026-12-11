@@ -19,7 +19,7 @@ export const LANDING_SWATCHES = {
   raised2: '#17191F',
   text: '#F7F8F8',
   text2: '#9CA0AA',
-  text3: '#7C828F',
+  text3: '#888E9B',
   sealed: '#4CC38A',
   exposed: '#FF7A70',
   signal: '#F5B32E',

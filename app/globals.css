@@ -26,14 +26,18 @@
   --color-l-frame: var(--l-frame);
   --color-l-panel: var(--l-panel);
   --color-l-float: var(--l-float);
+  --color-l-signal-line: var(--l-signal-line);
+  --color-l-exposed-well: var(--l-exposed-well);
+  --color-l-exposed-border: var(--l-exposed-border);
   --color-closing: var(--l-closing-bg);
   --color-light-ink: var(--l-light-ink);
   --color-light-muted: var(--l-light-muted);
   --color-light-line-strong: var(--l-light-line-strong);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-  /* Inter, loaded only by the landing and /security (components/landing/fonts.ts). */
+  /* Inter and JetBrains Mono, loaded only by the landing and marketing routes (components/landing/fonts.ts). */
   --font-inter: var(--font-inter-sans);
+  --font-jmono: var(--font-jetbrains-mono);
   --shadow-pill: var(--elev-pill);
   --shadow-float: var(--elev-float);
   --shadow-card: var(--elev-card);

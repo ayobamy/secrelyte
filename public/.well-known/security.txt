@@ -1,0 +1,4 @@
+Contact: https://github.com/ayobamy/secrelyte/security/advisories/new
+Canonical: https://github.com/ayobamy/secrelyte/security
+Source: https://github.com/ayobamy/secrelyte
+Expires: 2027-12-31T23:59:59.000Z

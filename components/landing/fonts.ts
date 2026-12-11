@@ -1,11 +1,20 @@
-import { Inter } from 'next/font/google';
+import localFont from 'next/font/local';
 
 /**
- * Inter, for the product mocks and ledgers the Figma frames set in it. Self-hosted by
- * next/font at build time, so the page makes no request to a font host. Only the landing and
- * /security load it: the variable is set on their .landing root, never on the app screens.
+ * Inter and JetBrains Mono for the marketing pages and architectural schematics, matching the
+ * promoted v5.3 Figma baseline. Self-hosted locally via next/font/local so builds stay 100%
+ * offline-reproducible and scoped exclusively to the marketing .landing root.
  */
-export const inter = Inter({
+export const inter = localFont({
+  src: '../../app/fonts/inter-latin.woff2',
   variable: '--font-inter-sans',
-  subsets: ['latin'],
+  weight: '100 900',
+  display: 'swap',
+});
+
+export const jetbrainsMono = localFont({
+  src: '../../app/fonts/jetbrains-mono-latin.woff2',
+  variable: '--font-jetbrains-mono',
+  weight: '100 800',
+  display: 'swap',
 });
