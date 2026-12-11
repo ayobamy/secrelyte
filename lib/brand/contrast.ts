@@ -14,18 +14,19 @@ export const BRAND_SWATCHES = {
 /** The landing page's dark palette, mirrored from the --l-* tokens in app/tokens.css. */
 export const LANDING_SWATCHES = {
   canvas: '#08090B',
-  inset: '#0B0C0E',
-  raised: '#101114',
-  raised2: '#16171B',
-  text: '#F4F5F6',
-  text2: '#A3A7AE',
-  text3: '#868A92',
+  inset: '#0C0D10',
+  raised: '#111317',
+  raised2: '#17191F',
+  text: '#F7F8F8',
+  text2: '#9CA0AA',
+  text3: '#7A808D',
   sealed: '#4CC38A',
   exposed: '#FF7A70',
   signal: '#F5B32E',
+  closing: '#E9EAEE',
   lightBase: '#FCFCFD',
   lightInk: '#0E1116',
-  lightMuted: '#5F6672',
+  lightMuted: '#4B5260',
 } as const;
 
 function channel(value: number): number {

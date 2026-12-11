@@ -1,14 +1,13 @@
 /*
- * Landing page styles. Plain CSS on the brand tokens because the production CSP has no
- * 'unsafe-inline' for styles: nothing on this page may use a style attribute, so states and
- * sequences live here as classes or data-attribute selectors.
+ * Landing and /security styles. Plain CSS on the brand tokens because the production CSP has
+ * no 'unsafe-inline' for styles: nothing on these pages may use a style attribute, so states
+ * and sequences live here as classes or data-attribute selectors.
  *
- * The page is dark: app/tokens.css remaps the brand tokens under .landing, so --base is the
- * near-black canvas, --paper the raised panel, --ink white and --line a white hairline at low
- * alpha. Depth comes from those surface steps and hairlines, plus one soft glow behind the
- * hero frame. One container radius. Amber on the primary call to action, focus rings and at
- * most one accent per section. Motion sits in a no-preference block and every resting style
- * is the finished frame, so reduced motion shows the page at rest. Nothing loops.
+ * The layout follows the Figma frames: Desktop Landing 1440, Mobile Landing 390 and Desktop
+ * Security 1440. Content is 1160px wide at 1440 (140px gutters); the mobile frame uses 16px
+ * gutters. The phone layout runs below md (768px), the desktop layout from md up, with the
+ * product mocks narrowing between md and xl. Motion sits in a no-preference block and every
+ * resting style is the finished frame, so reduced motion shows the page at rest.
  */
 
 /* The canvas reaches the overscroll area, and the light page's grain stays off this page. */
@@ -31,176 +30,333 @@ html:has(.landing) .grain {
 }
 
 .landing section[id],
-.landing [id='limits'] {
+.landing li[id] {
   scroll-margin-top: 6rem;
 }
 
-/* One content width for the header, every section and the footer. */
+/* One content width for the header, every section and the footer: 1160px at 1440. */
 .wrap {
+  --gutter: 1rem;
   width: 100%;
-  max-width: 76rem;
+  max-width: calc(1160px + 2 * var(--gutter));
   margin-inline: auto;
-  padding-inline: 1.25rem;
+  padding-inline: var(--gutter);
 }
 
 @media (min-width: 640px) {
   .wrap {
-    padding-inline: 2rem;
+    --gutter: 2rem;
   }
 }
 
-.section {
-  padding-top: 6.5rem;
+/* ---------- Type ---------- */
+
+.l-display {
+  font-size: 36px;
+  font-weight: 600;
+  line-height: 40px;
+  letter-spacing: -0.035em;
+  color: var(--l-text);
+}
+
+@media (min-width: 768px) {
+  .l-display {
+    font-size: 60px;
+    line-height: 64px;
+    letter-spacing: -0.045em;
+  }
 }
 
 @media (min-width: 1024px) {
-  .section {
-    padding-top: 8rem;
+  .l-display {
+    font-size: 72px;
+    line-height: 76px;
   }
 }
 
-/* ---------- The one container ---------- */
-
-.frame {
-  border: 1px solid var(--l-line-strong);
-  border-radius: var(--radius);
-  background: var(--paper);
-  box-shadow: inset 0 1px 0 var(--l-line);
+@media (min-width: 1280px) {
+  .l-display {
+    font-size: 80px;
+    line-height: 84px;
+  }
 }
 
-/* A step below the canvas: a value held on screen. */
-.inset {
-  border: 1px solid var(--l-line-strong);
-  border-radius: var(--radius);
-  background: var(--l-inset);
+/* Chapter headings: 28/33 on a phone, 48/52 from lg. */
+.l-chapter {
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 33px;
+  letter-spacing: -0.025em;
+  color: var(--l-text);
 }
 
-/* A grid whose 1px gaps draw the dividers: the cells paint the panel, the gaps show the line. */
-.hairline-grid {
-  background: var(--line);
+@media (min-width: 768px) {
+  .l-chapter {
+    font-size: 40px;
+    line-height: 44px;
+    letter-spacing: -0.035em;
+  }
 }
 
-/* Shared surfaces, flattened for this page: no shadow, the one radius, the inset step. */
-.landing .chip-card {
-  border-color: var(--l-line-strong);
-  border-radius: var(--radius);
-  background: var(--paper);
-  box-shadow: none;
+@media (min-width: 1024px) {
+  .l-chapter {
+    font-size: 48px;
+    line-height: 52px;
+  }
 }
 
-.landing .pill {
-  border-color: var(--l-line-strong);
-  background: transparent;
+/* Two chapters set their heading at 54px lines and their lead at 27px. */
+@media (min-width: 1024px) {
+  .l-chapter.l-chapter-airy {
+    line-height: 54px;
+  }
 }
 
-.landing .value-box {
-  border-color: var(--l-line-strong);
-  border-radius: var(--radius);
-  background: var(--l-canvas);
+@media (min-width: 768px) {
+  .l-lead.l-lead-airy {
+    line-height: 27px;
+  }
 }
 
-.landing .value-box[data-state='revealed'] {
-  border-color: color-mix(in srgb, var(--exposed) 70%, transparent);
-  background: color-mix(in srgb, var(--exposed) 7%, var(--l-canvas));
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--exposed) 14%, transparent);
+/* The limits heading is a size down on a phone (Figma 14:198). */
+@media (max-width: 767px) {
+  #limits-title {
+    font-size: 26px;
+    line-height: 31px;
+  }
 }
 
-.landing .key-row[data-active='true'] {
-  background: var(--l-raised-2);
-  box-shadow: inset 2px 0 0 var(--ink);
+/* The muted second line of a chapter heading. White on the phone, as the mobile frame has it. */
+.l-continuation {
+  display: block;
 }
 
-/* Live is a light chip, Next a dashed outline: distinct in greyscale, no state colour. */
+@media (min-width: 768px) {
+  .l-continuation {
+    color: var(--l-text-2);
+  }
+}
+
+.l-lead {
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--l-text-2);
+}
+
+@media (min-width: 768px) {
+  .l-lead {
+    font-size: 17px;
+    line-height: 26px;
+  }
+}
+
+/* /security's section headings: 36/40 on desktop. */
+.l-subhead {
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 31px;
+  letter-spacing: -0.025em;
+  color: var(--l-text);
+}
+
+@media (min-width: 768px) {
+  .l-subhead {
+    font-size: 36px;
+    line-height: 40px;
+    letter-spacing: -0.03em;
+  }
+}
+
+/* Mono rows printed with aligned columns, as the frames set them. */
+.l-pre {
+  white-space: pre;
+}
+
+/* ---------- Labels ---------- */
+
+/* Badge / Live and Badge / Next from the Figma library: Inter 12 medium, 4px by 10px. */
+.landing .tag {
+  height: auto;
+  padding: 4px 10px;
+  gap: 6px;
+  font-family: var(--font-inter-sans), ui-sans-serif, system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  letter-spacing: -0.005em;
+  text-transform: none;
+}
+
 .landing .tag-live {
   background: var(--l-text);
   color: var(--l-canvas);
 }
 
 .landing .tag-live::before {
+  width: 6px;
+  height: 6px;
   background: var(--l-canvas);
   opacity: 0.55;
 }
 
 .landing .tag-next {
-  border-color: var(--l-text-2);
+  border: 1px dashed var(--l-text-2);
+  padding: 3px 9px;
   background: transparent;
   color: var(--l-text);
 }
 
+/* Badge / Live (Quiet): a sealed-green chip for rows of evidence. */
+.landing .tag-quiet {
+  border: 1px solid color-mix(in srgb, var(--l-sealed) 28%, transparent);
+  padding: 3px 9px;
+  background: color-mix(in srgb, var(--l-sealed) 10%, transparent);
+  color: var(--l-sealed);
+}
+
+.landing .tag-quiet::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--l-sealed);
+}
+
+/* The small dashed Next beside a step number. */
+.step-next {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border: 1px dashed var(--l-line-strong);
+  border-radius: 999px;
+  color: var(--l-text-2);
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 12px;
+  line-height: normal;
+}
+
+/* A sealed value printed in a mock: mono on a faint green chip. */
+.cipher-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 9px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--l-sealed) 10%, transparent);
+  color: var(--l-sealed);
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 12px;
+  line-height: normal;
+  white-space: nowrap;
+}
+
+/* A key name or endpoint set in a mock: mono on the second raised step. */
+.code-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border: 1px solid var(--l-line);
+  border-radius: 6px;
+  background: var(--l-raised-2);
+  color: var(--l-text);
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 12px;
+  line-height: normal;
+  white-space: nowrap;
+}
+
 /* ---------- Hero product frame ---------- */
 
-/* The one soft glow on the page: a low white haze behind the top of the hero frame. */
 .hero-stage {
   position: relative;
   isolation: isolate;
 }
 
-.hero-stage::before {
-  content: '';
+/* The Figma ambient glow: 900 by 220, 76px above the frame, drawn from its own SVG. */
+.hero-glow {
   pointer-events: none;
   position: absolute;
-  inset: -7rem 0 auto;
+  top: -186px;
+  left: 50%;
   z-index: -1;
-  height: 26rem;
-  background: radial-gradient(
-    50% 60% at 50% 40%,
-    color-mix(in srgb, var(--l-text) 7%, transparent),
-    transparent 70%
-  );
+  /* Never wider than the viewport, so the glow cannot scroll the page sideways. */
+  width: min(1120px, 100vw);
+  max-width: none;
+  height: 440px;
+  transform: translateX(-50%);
 }
 
 .app-frame {
-  overflow: hidden;
-  border: 1px solid var(--l-line-strong);
-  border-radius: var(--radius);
-  background: var(--paper);
-  box-shadow:
-    inset 0 1px 0 var(--l-line),
-    0 0 0 6px color-mix(in srgb, var(--l-text) 2.5%, transparent);
-}
-
-/*
- * The seam between this browser and our server: the hero's one amber accent. Vertical on
- * wide screens, horizontal when the columns stack. The guarantee frame reuses the line as its
- * own accent, without the chip.
- */
-.seam {
   position: relative;
-  border-top: 1px solid var(--signal);
+  overflow: hidden;
+  border: 1px solid var(--l-line);
+  border-radius: 12px;
+  background: var(--l-raised);
 }
 
-@media (min-width: 1024px) {
-  .seam {
-    border-top: 0;
-    border-left: 1px solid var(--signal);
+@media (min-width: 768px) {
+  .app-frame {
+    border-radius: 14px;
+    background: var(--l-frame);
   }
 }
 
-.seam-chip {
+/* The canvas fade over the frame's lower edge. */
+.frame-fade {
+  pointer-events: none;
   position: absolute;
-  top: 0;
-  left: 50%;
-  z-index: 1;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  padding: 0.125rem 0.625rem;
-  border: 1px solid var(--signal);
-  border-radius: 999px;
-  background: var(--l-canvas);
-  color: var(--signal);
-  font-family: var(--font-geist-mono), ui-monospace, monospace;
-  font-size: 12px;
-  line-height: 1.5;
-  white-space: nowrap;
-  transform: translate(-50%, -50%);
+  inset: auto 0 0;
+  height: 120px;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--l-canvas) 0%, transparent),
+    color-mix(in srgb, var(--l-canvas) 82%, transparent) 72%,
+    var(--l-canvas)
+  );
 }
 
-@media (min-width: 1024px) {
-  .seam-chip {
-    top: 50%;
-    left: 0;
+/* The two-up stages fade the last row into the canvas the same way, over 96px. */
+.stage-fade {
+  pointer-events: none;
+  position: absolute;
+  inset: auto 0 0;
+  height: 96px;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--l-canvas) 0%, transparent),
+    color-mix(in srgb, var(--l-canvas) 88%, transparent) 70%,
+    var(--l-canvas)
+  );
+}
+
+.inspector {
+  border: 1px solid var(--l-line-strong);
+  border-radius: 12px;
+  background: var(--l-float);
+  box-shadow: var(--l-float-shadow);
+}
+
+/* The masked value's bullets, spaced as the frame sets them. */
+.mask-dots {
+  letter-spacing: 0.32em;
+}
+
+.landing .value-box {
+  border-color: var(--l-line);
+  border-radius: 8px;
+  background: var(--l-canvas);
+}
+
+@media (min-width: 768px) {
+  .landing .value-box {
+    border-radius: 10px;
   }
+}
+
+.landing .value-box[data-state='revealed'],
+.reveal-box {
+  border-color: var(--l-exposed);
+  background: color-mix(in srgb, var(--l-exposed) 7%, transparent);
+  box-shadow: none;
 }
 
 /* The plaintext shown for a moment on load, before the vault seals it. Hidden at rest. */
@@ -210,7 +366,7 @@ html:has(.landing) .grain {
   overflow: hidden;
   opacity: 0;
   visibility: hidden;
-  color: var(--ink);
+  color: var(--l-text);
   letter-spacing: 0;
   white-space: nowrap;
 }
@@ -219,140 +375,27 @@ html:has(.landing) .grain {
   content: attr(data-plain);
 }
 
-.server-note[data-state='revealed'] {
-  color: var(--sealed-ink);
-}
+/* ---------- Two-up stages ---------- */
 
-/* ---------- The guarantee ---------- */
-
-/* Zone names: where the value is. Small, white, a hairline running out to the right. */
-.flow-zone {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  color: var(--l-text);
-  font-size: 13px;
-  font-weight: 500;
-}
-
-.flow-zone::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: var(--l-line);
-}
-
-.flow-label {
-  color: var(--l-text-3);
-  font-family: var(--font-geist-mono), ui-monospace, monospace;
-  font-size: 12px;
-}
-
-/* The value's path through the browser: a node per stage, a hairline rail between them. */
-.flow > li {
+.stage {
   position: relative;
-  padding-bottom: 1.5rem;
-  padding-left: 1.75rem;
+  overflow: hidden;
+  height: 320px;
+  border: 1px solid var(--l-line);
+  border-radius: 14px;
+  background: var(--l-inset);
 }
 
-.flow > li::before {
-  content: '';
+.stage-card {
   position: absolute;
-  top: 0.3125rem;
-  left: 0.1875rem;
-  width: 9px;
-  height: 9px;
-  border: 1.5px solid var(--l-text-2);
-  border-radius: 999px;
-  background: var(--l-canvas);
-}
-
-.flow > li::after {
-  content: '';
-  position: absolute;
-  top: 1.125rem;
-  bottom: 0.25rem;
-  left: 0.46875rem;
-  width: 1px;
-  background: var(--l-line-strong);
-}
-
-/* The section's one accent: the boundary only ciphertext crosses. */
-.flow-boundary {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  margin: 0.5rem 0 2.25rem;
-  color: var(--signal);
-  font-family: var(--font-geist-mono), ui-monospace, monospace;
-  font-size: 12px;
-  white-space: nowrap;
-}
-
-.flow-boundary::before,
-.flow-boundary::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: var(--signal);
-}
-
-.flow-boundary::before {
-  flex: 0 0 1.75rem;
-}
-
-/* ---------- How it works ---------- */
-
-/* Preview-button hints read as body here; the share preview keeps its own smaller size. */
-.landing .preview-hint {
-  font-size: 14px;
-}
-
-.step-tab:hover {
-  background: var(--l-raised-2);
-}
-
-.step-tab[aria-selected='true'] {
-  background: var(--l-raised-2);
-}
-
-.step-tab[aria-selected='true'] .step-name {
-  color: var(--ink);
-}
-
-/* The section's amber accent: the selected step's underline. */
-.step-bar {
-  transform: scaleX(0);
-  transform-origin: left center;
-}
-
-.step-tab[aria-selected='true'] .step-bar {
-  transform: scaleX(1);
-}
-
-/* minmax(0, 1fr) and min-width: 0 let the panels shrink to the box instead of setting its width. */
-.tab-stack {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.tab-stack > [role='tabpanel'] {
-  grid-area: 1 / 1;
-  min-width: 0;
-}
-
-.tab-stack > [role='tabpanel'][data-active='false'] {
-  visibility: hidden;
-  opacity: 0;
-}
-
-/* ---------- Code ---------- */
-
-.code-plain {
-  font-family: var(--font-geist-mono), ui-monospace, monospace;
-  font-size: 13px;
-  line-height: 1.8;
+  top: 27px;
+  right: 27px;
+  left: 27px;
+  height: 320px;
+  overflow: hidden;
+  border: 1px solid var(--l-line-strong);
+  border-radius: 12px;
+  background: var(--l-raised);
 }
 
 /* ---------- FAQ ---------- */
@@ -366,8 +409,13 @@ html:has(.landing) .grain {
   display: none;
 }
 
-.faq-item[open] .faq-icon {
-  transform: rotate(45deg);
+.faq-item .faq-minus,
+.faq-item[open] .faq-plus {
+  display: none;
+}
+
+.faq-item[open] .faq-minus {
+  display: block;
 }
 
 /* ---------- Scroll reveal ---------- */
@@ -392,9 +440,8 @@ html:has(.landing) .grain {
 
 @media (prefers-reduced-motion: no-preference) {
   /*
-   * The hero seal, once on load. The value is on screen for about 400ms, collapses to
-   * dots, then the server column writes its ciphertext row and the sealed badge lands.
-   * It reads as sealing: something you could read becomes something nobody can.
+   * The hero seal, once on load. The value is on screen for about 400ms, then collapses to
+   * dots. It reads as sealing: something you could read becomes something nobody can.
    */
   .intro-plain {
     animation: plain-hold 900ms linear both;
@@ -404,40 +451,12 @@ html:has(.landing) .grain {
     animation: wipe-in 420ms var(--ease) 820ms both;
   }
 
-  .seal-cipher {
-    animation: write-in 720ms steps(20, end) 1350ms both;
-  }
-
   .seal-badge {
-    animation: badge-land 360ms var(--ease) 2120ms both;
+    animation: badge-land 360ms var(--ease) 1350ms both;
   }
 
-  /*
-   * State transitions live here, not on the base rules: the global reduced-motion rule is a
-   * universal selector, and any class rule outside this block would outrank it.
-   */
-  .step-tab {
+  .pick-row {
     transition: background-color 200ms var(--ease);
-  }
-
-  .step-bar {
-    transition: transform 400ms var(--ease);
-  }
-
-  .faq-icon {
-    transition: transform 300ms var(--ease);
-  }
-
-  .tab-stack > [role='tabpanel'] {
-    transition:
-      opacity 280ms var(--ease),
-      visibility 0s linear 0s;
-  }
-
-  .tab-stack > [role='tabpanel'][data-active='false'] {
-    transition:
-      opacity 160ms var(--ease),
-      visibility 0s linear 160ms;
   }
 
   .faq-item[open] .faq-body {
@@ -462,15 +481,6 @@ html:has(.landing) .grain {
 }
 
 @keyframes wipe-in {
-  from {
-    clip-path: inset(0 100% 0 0);
-  }
-  to {
-    clip-path: inset(0 0 0 0);
-  }
-}
-
-@keyframes write-in {
   from {
     clip-path: inset(0 100% 0 0);
   }

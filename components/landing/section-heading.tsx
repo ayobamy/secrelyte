@@ -5,47 +5,77 @@ import { StatusTag } from '@/components/landing/status-tag';
 type SectionHeadingProps = {
   id: string;
   title: string;
-  continuation: string;
+  /** Where the frame breaks the title on desktop: the title split in two. */
+  titleBreak?: [string, string];
+  /** The muted second line. White on a phone, as the mobile frame sets it. */
+  continuation?: string;
+  /** A status badge above the heading, for a chapter that is Next. */
   status?: Status;
-  /** At most two lines of body under the heading. */
-  children?: ReactNode;
+  lead?: ReactNode;
+  /** The phone's wording of the lead. Pass null to drop the lead on a phone. */
+  mobileLead?: ReactNode | null;
   align?: 'start' | 'center';
+  /** 54px heading lines and 27px lead lines, as the guarantee and assistant frames set them. */
+  airy?: boolean;
+  /** Max width of the heading at desktop, from the frame's text box. */
+  titleWidth?: string;
+  leadWidth?: string;
   className?: string;
 };
 
 /**
- * One heading type for every section: a two-line h2, the white title saying the point and the
- * muted continuation finishing it on its own line at every width (a colour change mid-line
- * reads as a mistake), then at most two lines of body. No eyebrow.
+ * One heading type for every chapter: an optional status badge, a two-tone h2 and at most two
+ * lines of lead. 28/33 on a phone, 48/52 from lg.
  */
 export function SectionHeading({
   id,
   title,
   continuation,
   status,
-  children,
+  titleBreak,
+  lead,
+  mobileLead,
   align = 'start',
+  airy = false,
+  titleWidth = 'md:max-w-[760px]',
+  leadWidth = 'md:max-w-[640px]',
   className = '',
 }: SectionHeadingProps) {
-  const centre = align === 'center' ? 'mx-auto text-center' : '';
+  const centre = align === 'center';
+  const leadClass = `l-lead ${airy ? 'l-lead-airy' : ''} ${centre ? 'md:mx-auto md:text-center' : ''} ${leadWidth}`;
   return (
-    <div data-reveal className={className}>
+    <div
+      data-reveal
+      className={`flex flex-col items-start ${centre ? 'md:items-center' : ''} ${status ? 'gap-4' : 'gap-[18px] md:gap-[14px]'} ${className}`}
+    >
+      {status ? <StatusTag status={status} /> : null}
       <h2
         id={id}
-        className={`max-w-[52rem] text-[1.875rem] leading-[1.12] font-semibold tracking-[-0.03em] text-balance text-ink sm:text-[2.5rem] ${centre}`}
+        className={`l-chapter ${airy && continuation ? 'l-chapter-airy' : ''} ${titleWidth} ${centre ? 'md:text-center' : ''}`}
       >
-        <span className="block">{title}</span>{' '}
-        <span className="block text-muted">
-          {continuation}
-          {status ? (
-            <StatusTag status={status} className="ml-3 -translate-y-1.5 align-middle" />
-          ) : null}
-        </span>
+        {titleBreak ? (
+          <span className="block">
+            <span className="md:block">{titleBreak[0]}</span> {titleBreak[1]}
+          </span>
+        ) : (
+          <span className="block">{title}</span>
+        )}
+        {continuation ? (
+          <>
+            {' '}
+            <span className="l-continuation">{continuation}</span>
+          </>
+        ) : null}
       </h2>
-      {children ? (
-        <p className={`mt-5 max-w-[34rem] text-[1rem] leading-7 text-pretty text-muted ${centre}`}>
-          {children}
-        </p>
+      {lead ? (
+        mobileLead === undefined ? (
+          <p className={leadClass}>{lead}</p>
+        ) : (
+          <>
+            {mobileLead === null ? null : <p className="l-lead md:hidden">{mobileLead}</p>}
+            <p className={`hidden md:block ${leadClass}`}>{lead}</p>
+          </>
+        )
       ) : null}
     </div>
   );

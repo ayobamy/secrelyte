@@ -9,7 +9,6 @@ describe('hero copy', () => {
 
   it('backs the guarantee with the mechanism in the body, above the fold', () => {
     expect(HERO_BODY).toMatch(/password never leaves your browser/);
-    expect(HERO_BODY).toMatch(/Argon2id/);
     expect(HERO_BODY).toMatch(/ciphertext it cannot open/);
   });
 
@@ -18,8 +17,11 @@ describe('hero copy', () => {
   });
 
   it('never leads with AI', () => {
-    const blob = `${HERO_EYEBROW} ${HERO_HEADLINE} ${HERO_BODY}`;
-    expect(blob).not.toMatch(/\bAI\b|Claude|model|LLM/i);
+    // The headline and eyebrow never mention AI. The body names AI chats only as a place keys
+    // leak to today, never as a product capability.
+    expect(`${HERO_EYEBROW} ${HERO_HEADLINE}`).not.toMatch(/\bAI\b|Claude|model|LLM/i);
+    expect(HERO_BODY).not.toMatch(/Claude|model|LLM|AI[- ](powered|assistant|agent)/i);
+    expect(HERO_BODY.startsWith('Stop pasting API keys into Slack or AI chats.')).toBe(true);
   });
 
   it('passes the banned-voice gate and uses no em dashes', () => {

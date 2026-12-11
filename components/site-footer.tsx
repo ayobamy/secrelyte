@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Mark } from '@/components/mark';
+import { FOOTER } from '@/lib/brand/landing-content';
 
 const COLUMNS = [
   {
@@ -27,26 +28,34 @@ const COLUMNS = [
   },
 ] as const;
 
-/** The public footer (landing and /security): a hairline, the brand and its one hard line, three columns. */
+/**
+ * The public footer (Figma 13:220, mobile 14:244): a hairline, the brand and its one hard
+ * line, three columns of links. A phone keeps the brand and a shorter line.
+ */
 export function SiteFooter() {
   return (
     <footer className="mt-auto border-t border-line">
-      <div className="wrap grid grid-cols-1 gap-10 py-14 lg:grid-cols-12">
-        <div className="lg:col-span-6">
+      <div className="wrap flex flex-col gap-10 pt-8 pb-11 md:flex-row md:items-start md:justify-between md:pt-16 md:pb-[72px]">
+        <div className="flex flex-col gap-3 md:gap-4">
           <p className="flex items-center gap-2.5 text-ink">
-            <Mark size={22} weight={2.7} title="" />
-            <span className="text-[1rem] font-semibold tracking-[-0.02em]">Secrelyte</span>
+            <span className="hidden md:flex">
+              <Mark size={26} weight={2.7} title="" />
+            </span>
+            <span className="text-[15px] font-semibold md:text-[16px]">Secrelyte</span>
           </p>
-          <p className="mt-4 max-w-md text-sm leading-6 text-faint">
-            We cannot read your secrets. If you lose the password and the recovery kit, the data is
-            gone. That is the product, not a disclaimer.
+          <p className="text-[13px] leading-5 text-faint md:hidden">{FOOTER.mobileLine}</p>
+          <p className="hidden max-w-[380px] text-[14px] leading-[23px] text-faint md:block">
+            {FOOTER.line}
           </p>
         </div>
-        <nav aria-label="Footer" className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:col-span-6">
+        <nav
+          aria-label="Footer"
+          className="hidden gap-12 text-[14px] leading-[normal] whitespace-nowrap md:flex lg:gap-[72px]"
+        >
           {COLUMNS.map((column) => (
-            <div key={column.title}>
-              <p className="text-sm font-medium text-ink">{column.title}</p>
-              <ul className="mt-4 space-y-2.5 text-sm">
+            <div key={column.title} className="flex flex-col gap-3">
+              <p className="font-medium text-ink">{column.title}</p>
+              <ul className="flex flex-col gap-3">
                 {column.links.map((link) => (
                   <li key={link.href}>
                     <Link

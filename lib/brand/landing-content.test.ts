@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import * as content from './landing-content';
 import {
   CLAUDE,
+  EVIDENCE,
   FAQ,
   GUARANTEE,
   HOW,
@@ -94,15 +95,11 @@ describe('landing capability ledger', () => {
 
   it('names no assistant vendor or model in the assistant copy', () => {
     const vendors = /\b(Claude|Anthropic|OpenAI|ChatGPT|GPT|Gemini|Copilot|Llama|Mistral)\b/;
-    const visible = [
-      CLAUDE.title,
-      CLAUDE.continuation,
-      CLAUDE.lead,
-      CLAUDE.sender,
-      CLAUDE.proposes,
-      CLAUDE.receives,
-      CLAUDE.footnote,
-    ];
+    // Every string the assistant section shows, the mock card and mobile lines included.
+    const visible = allStrings(CLAUDE).filter(
+      (line) => line !== CLAUDE.capability && line !== CLAUDE.status,
+    );
+    expect(visible.length).toBeGreaterThan(20);
     expect(visible.filter((line) => vendors.test(line))).toEqual([]);
     expect(FAQ.items.filter((item) => vendors.test(item.q) || vendors.test(item.a))).toEqual([]);
   });
@@ -138,7 +135,7 @@ describe('landing voice and claims', () => {
 
   it('states the key-derivation parameters exactly, once', () => {
     const kdf = GUARANTEE.steps.find((step) => step.id === 'argon2id');
-    expect(kdf?.detail).toBe('64 MiB, 3 iterations, parallelism 1, in a Web Worker');
+    expect(kdf?.detail).toBe('64 MiB, 3 iterations in Web Worker');
     expect(copy.filter((line) => /64 MiB/.test(line))).toHaveLength(1);
   });
 
@@ -153,6 +150,11 @@ describe('landing voice and claims', () => {
       '24-word recovery kit',
       'No third-party scripts on vault pages',
     ]);
+  });
+
+  it('breaks the two long titles without changing their words', () => {
+    expect(EVIDENCE.titleLines.join(' ')).toBe(EVIDENCE.title);
+    expect(LIMITS.titleLines.join(' ')).toBe(LIMITS.title);
   });
 
   it('opens the Claude section by saying it is Next', () => {

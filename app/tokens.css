@@ -35,24 +35,35 @@
    * landing surface.
    */
   --l-canvas: #08090b;
-  --l-inset: #0b0c0e;
-  --l-raised: #101114;
-  --l-raised-2: #16171b;
-  --l-line: rgb(255 255 255 / 0.08);
-  --l-line-strong: rgb(255 255 255 / 0.14);
-  --l-text: #f4f5f6;
-  --l-text-2: #a3a7ae;
-  --l-text-3: #868a92;
+  --l-inset: #0c0d10;
+  --l-raised: #111317;
+  --l-raised-2: #17191f;
+  --l-line: #ffffff14;
+  --l-line-strong: #ffffff24;
+  --l-text: #f7f8f8;
+  --l-text-2: #9ca0aa;
+  --l-text-3: #7a808d;
   --l-sealed: #4cc38a;
   --l-exposed: #ff7a70;
 
+  /*
+   * Product-mock surfaces from the Figma frames: the hero's app frame, the darker right-hand
+   * panel of the two split instruments and the floating server inspector. Mock-only, never
+   * behind body copy.
+   */
+  --l-frame: #0d0e11;
+  --l-panel: #0a0b0d;
+  --l-float: #14151a;
+  --l-float-shadow: 0 24px 56px -6px #000000bf;
+
   /* The closing's light panel: the brand's light palette, set into the dark page. */
+  --l-closing-bg: #e9eaee;
   --l-light-base: #fcfcfd;
   --l-light-ink: #0e1116;
-  --l-light-muted: #5f6672;
+  --l-light-muted: #4b5260;
   --l-light-line: #e5e7eb;
   --l-light-paper: #ffffff;
-  --l-light-line-strong: rgb(14 17 22 / 0.16);
+  --l-light-line-strong: #0e111629;
 }
 
 /*
@@ -76,8 +87,8 @@
 
 /* Inside the landing, a light panel takes the light palette back: "your secrets, in the light". */
 .landing .light-panel {
-  --base: var(--l-light-base);
-  --paper: var(--l-light-base);
+  --base: var(--l-closing-bg);
+  --paper: var(--l-closing-bg);
   --ink: var(--l-light-ink);
   --muted: var(--l-light-muted);
   --line: var(--l-light-line);

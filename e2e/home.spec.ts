@@ -84,7 +84,7 @@ test('home leads with the guarantee, then what to click', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
   await expect(page.getByRole('heading', { level: 1, name: HERO_HEADLINE })).toBeVisible();
   await expect(page.getByRole('main').getByText(HERO_BODY)).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Secrelyte' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Secrelyte', exact: true })).toBeVisible();
   await expect(page.getByText(/AI-powered/i)).toHaveCount(0);
 
   const hero = page.getByRole('region', { name: HERO_HEADLINE });
@@ -92,7 +92,10 @@ test('home leads with the guarantee, then what to click', async ({ page }) => {
     'href',
     '/signup',
   );
-  await expect(hero.getByRole('link', { name: 'Unlock' })).toHaveAttribute('href', '/login');
+  // The hero has two actions in the design; Unlock lives in the bar, one click away.
+  await expect(
+    page.getByRole('banner').getByRole('link', { name: 'Unlock', exact: true }),
+  ).toHaveAttribute('href', '/login');
   await expect(hero.getByRole('link', { name: 'See how it works' })).toHaveAttribute(
     'href',
     '#how',
@@ -189,28 +192,45 @@ test('home preview remasks at 30s', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Reveal for 30s' })).toBeVisible();
 });
 
-test('how it works labels every step Live or Next and works by keyboard', async ({ page }) => {
+test('how it works labels every step Live or Next, and the Pick filter works by keyboard', async ({
+  page,
+}) => {
   await gotoHome(page);
-  const tabs = page.getByRole('tablist', { name: 'How it works, step by step' });
-  const expected = [
-    ['Pick', 'Live'],
-    ['Reveal', 'Live'],
-    ['Send', 'Next'],
-    ['Watch', 'Next'],
-  ] as const;
-  for (const [name, status] of expected) {
-    await expect(tabs.getByRole('tab', { name: new RegExp(`${name}\\s*${status}`) })).toBeVisible();
+  // Pick and Reveal ship today: their chapter says so and carries no Next label.
+  const live = page.getByRole('region', { name: /Pick and reveal\./ });
+  await expect(live.getByText(/^Both ship today\./)).toBeVisible();
+  for (const label of ['01  Pick', '02  Reveal']) {
+    // The phone card and the desktop caption both carry the label; one shows per width.
+    await expect(live.getByText(label, { exact: true }).filter({ visible: true })).toHaveCount(1);
   }
-  const pick = tabs.getByRole('tab', { name: /Pick/ });
-  await pick.focus();
-  await page.keyboard.press('ArrowDown');
-  await page.keyboard.press('ArrowDown');
-  const send = tabs.getByRole('tab', { name: /Send/ });
-  await expect(send).toBeFocused();
-  await expect(send).toHaveAttribute('aria-selected', 'true');
-  await expect(page.getByRole('tabpanel', { name: /Send/ })).toContainText('Next');
-  await page.keyboard.press('End');
-  await expect(tabs.getByRole('tab', { name: /Watch/ })).toHaveAttribute('aria-selected', 'true');
+  await expect(live.getByText('Next', { exact: true })).toHaveCount(0);
+
+  // Send and Watch are Next: at the chapter and again on each step.
+  const next = page.getByRole('region', { name: /Send and watch\./ });
+  await expect(
+    next.getByText(/^Share links and open alerts are Next, not shipped yet\./),
+  ).toBeVisible();
+  for (const label of ['03  Send', '04  Watch']) {
+    const step = next.getByText(label, { exact: true }).filter({ visible: true });
+    await expect(step).toBeVisible();
+    await expect(step.locator('xpath=..').getByText('Next', { exact: true })).toBeVisible();
+  }
+  await expect(next.getByText('Next', { exact: true })).toHaveCount(3);
+
+  // The Pick filter is real: choosing a product lists its keys, each still sealed.
+  const filter = live.getByRole('group', { name: 'Filter by product' });
+  const postgres = await settled(filter.getByRole('button', { name: 'Postgres' }));
+  await postgres.focus();
+  await page.keyboard.press('Enter');
+  await expect(postgres).toHaveAttribute('aria-pressed', 'true');
+  await expect(filter.getByRole('button', { name: 'Stripe' })).toHaveAttribute(
+    'aria-pressed',
+    'false',
+  );
+  const keys = live.getByRole('list', { name: 'Keys in Postgres' });
+  await expect(keys.getByRole('listitem')).toHaveCount(2);
+  await expect(keys.getByText('DATABASE_URL')).toBeVisible();
+  await expect(keys.getByText('Sealed')).toBeVisible();
 });
 
 test('the assistant section is labelled Next and its confirmation card sends nothing', async ({
@@ -220,7 +240,7 @@ test('the assistant section is labelled Next and its confirmation card sends not
   const claude = page.getByRole('region', { name: /assistant sees names, never values/ });
   await expect(claude.getByText('Next', { exact: true }).first()).toBeVisible();
   await expect(claude.getByText(/^This part is Next, not live\. When it ships,/)).toBeVisible();
-  await (await settled(claude.getByRole('button', { name: 'Send link' }))).click();
+  await (await settled(claude.getByRole('button', { name: 'Confirm share' }))).click();
   await expect(claude.getByText(/nothing was sent/).last()).toBeVisible();
   await expect(claude.getByRole('button', { name: 'Show the card again' })).toBeFocused();
   await page.keyboard.press('Enter');
@@ -229,14 +249,17 @@ test('the assistant section is labelled Next and its confirmation card sends not
   await expect(claude.getByText('Cancelled. Nothing was sent.').last()).toBeVisible();
 });
 
-test('FAQ is numbered and opens from the keyboard', async ({ page }) => {
+test('FAQ starts with the first answer open and opens from the keyboard', async ({ page }) => {
   await gotoHome(page);
   const faq = page.getByRole('region', { name: 'Questions, answered plainly.' });
-  const first = faq.locator('summary').first();
-  await expect(first).toContainText('01.');
-  await first.focus();
-  await page.keyboard.press('Enter');
   await expect(faq.getByText(/The server stores ciphertext it cannot open\./)).toBeVisible();
+  const second = faq.locator('summary').nth(1);
+  await expect(second).toContainText('What is the recovery kit?');
+  await (await settled(second)).focus();
+  await page.keyboard.press('Enter');
+  await expect(faq.getByText(/Twenty-four words \(BIP-39\) in a PDF/)).toBeVisible();
+  await page.keyboard.press('Enter');
+  await expect(faq.getByText(/Twenty-four words \(BIP-39\) in a PDF/)).toBeHidden();
 });
 
 test('home loads with zero CSP violations and zero third-party requests', async ({ page }) => {
@@ -349,10 +372,9 @@ test('the landing links to /security from the header and from each shortened blo
     page.getByRole('banner').getByRole('link', { name: 'Security', exact: true }).first(),
   ).toHaveAttribute('href', '/security');
   const main = page.getByRole('main');
-  await expect(main.getByRole('link', { name: /How to check each one/ })).toHaveAttribute(
-    'href',
-    '/security#evidence',
-  );
+  await expect(
+    main.getByRole('link', { name: /How to check each one on \/security/ }),
+  ).toHaveAttribute('href', '/security#evidence');
   await expect(main.getByRole('link', { name: /All six limits/ })).toHaveAttribute(
     'href',
     '/security#limits',
@@ -379,7 +401,12 @@ test('/security shows every limit, answer and check, with their labels, first-pa
   const response = await page.goto('/security', { waitUntil: 'networkidle' });
   expect(response?.status()).toBe(200);
   expect(await response?.text()).not.toMatch(/\sstyle="/);
-  await expect(page.getByRole('heading', { level: 1, name: 'Security, stated.' })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Security, verified in public.' }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('banner').getByRole('link', { name: 'Security', exact: true }),
+  ).toHaveAttribute('aria-current', 'page');
 
   const limits = page.locator('#limits ol > li');
   await expect(limits).toHaveCount(6);
@@ -389,19 +416,29 @@ test('/security shows every limit, answer and check, with their labels, first-pa
   const evidence = page.locator('#evidence ol > li');
   await expect(evidence).toHaveCount(4);
   await expect(page.locator('#evidence').getByText('Live', { exact: true })).toHaveCount(4);
-  await expect(evidence.getByText('How to check it')).toHaveCount(4);
+  await expect(evidence.getByText('Verification step')).toHaveCount(4);
+  // Each check links to the file that runs it in the public repo.
+  await expect(
+    evidence.getByRole('link', { name: /e2e\/no-plaintext-egress\.spec\.ts/ }),
+  ).toHaveAttribute(
+    'href',
+    'https://github.com/ayobamy/secrelyte/blob/main/e2e/no-plaintext-egress.spec.ts',
+  );
 
-  const questions = page.locator('#faq summary');
+  // All nine answers are open, each under its own anchor.
+  const questions = page.locator('#faq ol > li');
   await expect(questions).toHaveCount(9);
-  for (const topic of [/share a secret/, /AI assistant/]) {
-    const summary = questions.filter({ hasText: topic });
-    await summary.click();
-    await expect(
-      summary
-        .locator('xpath=..')
-        .getByText(/\bNext\b/)
-        .first(),
-    ).toBeVisible();
+  for (const [anchor, topic] of [
+    ['share-links', /share a secret/],
+    ['ai-assistant', /AI assistant/],
+  ] as const) {
+    const row = page.locator(`#${anchor}`);
+    await expect(row.getByRole('heading', { name: topic })).toBeVisible();
+    await expect(row.getByText(/\bNext\b/).first()).toBeVisible();
+    await expect(row.getByRole('link', { name: `#${anchor}` })).toHaveAttribute(
+      'href',
+      `#${anchor}`,
+    );
   }
 
   await page.getByRole('contentinfo').scrollIntoViewIfNeeded();
@@ -421,12 +458,11 @@ test('Escape hides a revealed value', async ({ page }) => {
   await expect(preview.getByText(DEMO_SECRET)).toHaveCount(0);
 });
 
-test('Next previews in how it works respond without acting', async ({ page }) => {
+test('the Next Revoke preview responds without acting', async ({ page }) => {
   await gotoHome(page);
-  await (await settled(page.getByRole('tab', { name: /Send/ }))).click();
-  const panel = page.getByRole('tabpanel', { name: /Send/ });
-  await (await settled(panel.getByRole('button', { name: 'Create link' }))).click();
-  await expect(panel.getByText(/Preview only\. Share links are Next/).first()).toBeVisible();
-  await (await settled(page.getByRole('button', { name: /Continue to Watch/ }))).click();
-  await expect(page.getByRole('tab', { name: /Watch/ })).toHaveAttribute('aria-selected', 'true');
+  const next = page.getByRole('region', { name: /Send and watch\./ });
+  await (await settled(next.getByRole('button', { name: 'Revoke' }))).click();
+  await expect(
+    next.getByText('Preview only. Revocation is Next, so nothing changed.').first(),
+  ).toBeVisible();
 });

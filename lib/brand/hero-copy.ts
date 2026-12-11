@@ -6,4 +6,4 @@
 export const HERO_EYEBROW = 'Your secrets, in the light.';
 export const HERO_HEADLINE = 'The secrets manager that can’t read your secrets.';
 export const HERO_BODY =
-  'Your password never leaves your browser. Argon2id derives the keys on your device, and our server stores ciphertext it cannot open.';
+  'Stop pasting API keys into Slack or AI chats. Your password never leaves your browser, and our server stores ciphertext it cannot open.';

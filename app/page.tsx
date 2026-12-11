@@ -1,31 +1,36 @@
 import './landing.css';
 import { AssistantSection } from '@/components/landing/assistant-section';
+import { ComingNext } from '@/components/landing/coming-next';
+import { Evidence } from '@/components/landing/evidence';
 import { Faq } from '@/components/landing/faq';
+import { inter } from '@/components/landing/fonts';
 import { Guarantee } from '@/components/landing/guarantee';
 import { Hero } from '@/components/landing/hero';
-import { HowItWorks } from '@/components/landing/how-it-works';
-import { Proof } from '@/components/landing/proof';
+import { Limits } from '@/components/landing/limits';
+import { LiveToday } from '@/components/landing/live-today';
 import { RevealOnScroll } from '@/components/landing/reveal-on-scroll';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
 
 /**
- * Six sections on the dark landing palette, each in its own shape: the product in an app frame,
- * the guarantee as an unframed split, how it works in tabs, the assistant (Next) as a centred
- * statement over two cards, proof and the three sharpest limits as open columns, then five
- * questions and the light closing panel. /security holds the full proof, limits and answers.
- * Every capability is labelled Live or Next.
+ * The landing page, as the Figma file draws it (Desktop Landing 1440, Mobile Landing 390):
+ * the product in an app frame, the guarantee as one split instrument, the two steps that ship
+ * today, the two that are Next, the assistant (Next), the tested evidence, the three sharpest
+ * limits, then five questions and the light closing panel. /security holds the full proof,
+ * all six limits and all nine answers. Every capability is labelled Live or Next.
  */
 export default function Home() {
   return (
-    <div className="landing relative flex min-h-full flex-col bg-base text-ink">
+    <div className={`landing ${inter.variable} relative flex min-h-full flex-col bg-base text-ink`}>
       <SiteHeader />
       <main id="content" className="flex-1">
         <Hero />
         <Guarantee />
-        <HowItWorks />
+        <LiveToday />
+        <ComingNext />
         <AssistantSection />
-        <Proof />
+        <Evidence />
+        <Limits />
         <Faq />
       </main>
       <SiteFooter />

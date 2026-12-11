@@ -2,25 +2,58 @@ import type { Limit } from '@/lib/brand/landing-content';
 import { StatusTag } from '@/components/landing/status-tag';
 
 /**
- * Limits as a hairline list. Columns are chosen by the caller so no row is left half full:
- * three across for the landing's three, two across for all six.
+ * Limits as open columns on a strong hairline. The landing shows three across (Figma 13:160);
+ * /security shows all six in two columns (24:191), with its shorter wording. A phone shows
+ * the landing's titles alone (14:197).
  */
-export function LimitList({ items, columns }: { items: readonly Limit[]; columns: 2 | 3 }) {
-  const grid = columns === 3 ? 'md:grid-cols-3' : 'md:grid-cols-2';
+export function LimitList({
+  items,
+  variant,
+}: {
+  items: readonly Limit[];
+  variant: 'landing' | 'security';
+}) {
+  const landing = variant === 'landing';
   return (
-    <ol data-reveal className={`grid grid-cols-1 gap-x-10 border-t border-line ${grid}`}>
+    <ol
+      data-reveal
+      className={
+        landing
+          ? 'grid grid-cols-1 gap-4 md:grid-cols-3 md:gap-8'
+          : 'grid grid-cols-1 gap-x-8 gap-y-7 md:grid-cols-2'
+      }
+    >
       {items.map((item) => (
-        <li key={item.n} className="flex gap-4 border-b border-line py-6">
-          <span className="w-7 shrink-0 font-mono text-[12px] leading-6 text-faint">{item.n}.</span>
-          <div className="min-w-0">
-            <p className="text-[0.9375rem] leading-6 font-medium text-ink">
-              {item.title}
-              {item.status ? (
-                <StatusTag status={item.status} className="ml-2 -translate-y-px" />
-              ) : null}
-            </p>
-            <p className="mt-1.5 text-[0.9375rem] leading-6 text-muted">{item.body}</p>
-          </div>
+        <li
+          key={item.n}
+          className={
+            landing
+              ? 'flex flex-col gap-1.5 border-t border-line pt-[14px] md:gap-[14px] md:border-line-strong md:pt-7'
+              : 'flex flex-col gap-2.5 border-t border-line-strong pt-5'
+          }
+        >
+          <p className="flex items-center gap-2.5 font-mono text-[12px] leading-[normal] text-faint">
+            {item.n}
+            {!landing && item.status ? <StatusTag status={item.status} /> : null}
+          </p>
+          <h3
+            className={
+              landing
+                ? 'text-[15px] leading-[22px] font-medium text-ink md:text-[18px] md:leading-[25px] md:font-semibold'
+                : 'text-[17px] leading-[23px] font-semibold text-ink'
+            }
+          >
+            {item.title}
+          </h3>
+          <p
+            className={
+              landing
+                ? 'hidden text-[15px] leading-6 text-muted md:block'
+                : 'text-[14px] leading-[22px] text-muted'
+            }
+          >
+            {landing ? item.body : (item.securityBody ?? item.body)}
+          </p>
         </li>
       ))}
     </ol>

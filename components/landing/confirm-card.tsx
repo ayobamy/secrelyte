@@ -1,20 +1,19 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { StatusTag } from '@/components/landing/status-tag';
 import { CLAUDE } from '@/lib/brand/landing-content';
 
 type Outcome = 'pending' | 'cancelled' | 'sent';
 
 const RESULT: Record<Exclude<Outcome, 'pending'>, string> = {
-  cancelled: 'Cancelled. Nothing was sent.',
-  sent: 'Preview only. The assistant interface is Next, so nothing was sent.',
+  cancelled: CLAUDE.cancelled,
+  sent: CLAUDE.confirmed,
 };
 
 /**
- * The safety interlock, as a demo: the model proposes, the card states every parameter in
- * full, and only a click acts. Both buttons work so the demo is operable by keyboard, and
- * neither one sends anything, because this capability is Next.
+ * The safety interlock, as a demo (Figma 41:394): the assistant proposes, the card states
+ * every parameter in full, and only a click acts. Both buttons work so the demo is operable by
+ * keyboard, and neither one sends anything, because this capability is Next.
  */
 export function ConfirmCard() {
   const [outcome, setOutcome] = useState<Outcome>('pending');
@@ -38,38 +37,31 @@ export function ConfirmCard() {
     setOutcome(next);
   }
 
-  const rows = [
-    ['From', 'Stripe · production'],
-    ['Keys', CLAUDE.keys.join('\n')],
-    ['To', CLAUDE.recipient],
-    ['Expires', '24 hours'],
-    ['View limit', '3 views'],
-  ] as const;
-
   return (
-    <div className="chip-card p-4 sm:p-5">
-      <div className="flex items-center justify-between gap-3">
-        <p className="text-[13px] text-faint">Proposed action</p>
-        <p className="flex items-center gap-3">
-          <span className="hidden font-mono text-[12px] text-muted sm:inline">
-            needs your click
-          </span>
-          <StatusTag status="next" />
-        </p>
+    <div className="flex w-full flex-col gap-4 rounded-[12px] border border-line-strong bg-l-raised px-6 pt-[22px] pb-5">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+        <p className="text-[15px] font-semibold text-ink">{CLAUDE.cardTitle}</p>
+        <p className="text-[12.5px] text-faint">{CLAUDE.awaiting}</p>
       </div>
-      <p className="mt-1.5 text-[1rem] font-semibold tracking-[-0.01em] text-ink">Share 2 keys</p>
-      <dl className="mt-3 divide-y divide-line border-y border-line">
-        {rows.map(([label, value]) => (
-          <div
-            key={label}
-            className="grid grid-cols-[5.5rem_1fr] gap-3 py-2.5 text-sm sm:grid-cols-[6.5rem_1fr]"
-          >
-            <dt className="text-muted">{label}</dt>
-            <dd className="min-w-0 font-mono text-[13px] break-words whitespace-pre-line text-ink">
-              {value}
-            </dd>
-          </div>
-        ))}
+      <dl className="flex flex-col gap-3 border-y border-line py-[14px]">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <dt className="text-[13px] text-faint">{CLAUDE.rows.secrets}</dt>
+          <dd className="flex flex-wrap justify-end gap-1.5">
+            {CLAUDE.keys.map((key) => (
+              <span key={key} className="code-chip">
+                {key}
+              </span>
+            ))}
+          </dd>
+        </div>
+        <div className="flex items-center justify-between gap-3">
+          <dt className="text-[13px] text-faint">{CLAUDE.rows.recipient}</dt>
+          <dd className="text-[13.5px] font-medium text-ink">{CLAUDE.recipient}</dd>
+        </div>
+        <div className="flex items-center justify-between gap-3">
+          <dt className="text-[13px] text-faint">{CLAUDE.rows.access}</dt>
+          <dd className="text-[13.5px] font-medium text-ink">{CLAUDE.rows.accessValue}</dd>
+        </div>
       </dl>
 
       <p className="sr-only" aria-live="polite">
@@ -77,35 +69,35 @@ export function ConfirmCard() {
       </p>
 
       {outcome === 'pending' ? (
-        <div className="mt-4 flex flex-wrap items-center justify-end gap-2">
+        <div className="flex items-center justify-end gap-2.5">
           <button
             ref={cancelRef}
             type="button"
             onClick={() => choose('cancelled')}
-            className="h-9 rounded-full bg-paper px-4 text-sm text-ink ring-1 ring-line transition-colors duration-300 hover:bg-base"
+            className="rounded-full border border-line-strong px-4 py-2 text-[13px] text-muted transition-colors duration-200 hover:text-ink"
           >
-            Cancel
+            {CLAUDE.cancel}
           </button>
           <button
             type="button"
             onClick={() => choose('sent')}
-            className="h-9 rounded-full bg-ink px-4 text-sm text-paper transition-colors duration-300 hover:bg-ink/90"
+            className="rounded-full bg-ink px-[18px] py-2 text-[13px] font-medium text-canvas transition-opacity duration-200 hover:opacity-90"
           >
-            Send link
+            {CLAUDE.confirm}
           </button>
         </div>
       ) : (
-        <div className="confirm-status mt-4 flex flex-wrap items-center justify-between gap-3">
-          <p className="text-sm text-ink" aria-hidden>
+        <div className="confirm-status flex flex-wrap items-center justify-between gap-3">
+          <p className="text-[13px] text-ink" aria-hidden>
             {RESULT[outcome]}
           </p>
           <button
             ref={resetRef}
             type="button"
             onClick={() => choose('pending')}
-            className="text-sm font-medium text-ink underline decoration-line underline-offset-4 hover:decoration-ink"
+            className="text-[13px] font-medium text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink"
           >
-            Show the card again
+            {CLAUDE.again}
           </button>
         </div>
       )}

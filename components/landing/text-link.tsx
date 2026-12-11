@@ -1,20 +1,25 @@
 import Link from 'next/link';
 
 /** A quiet arrow link that ends a block and leads to the page with the rest of it. */
-export function TextLink({ href, children }: { href: string; children: string }) {
+export function TextLink({
+  href,
+  children,
+  className = '',
+}: {
+  href: string;
+  children: string;
+  className?: string;
+}) {
   return (
     <Link
       prefetch
       href={href}
-      className="group inline-flex items-center gap-2 text-[0.9375rem] font-medium text-ink no-underline"
+      className={`group inline-flex items-center gap-1 text-[14px] font-medium whitespace-nowrap text-ink no-underline ${className}`}
     >
-      <span className="underline decoration-line-strong decoration-1 underline-offset-4 transition-colors group-hover:decoration-ink">
+      <span className="decoration-line-strong underline-offset-4 group-hover:underline">
         {children}
       </span>
-      <span
-        aria-hidden
-        className="text-muted transition-transform duration-200 group-hover:translate-x-0.5"
-      >
+      <span aria-hidden className="transition-transform duration-200 group-hover:translate-x-0.5">
         →
       </span>
     </Link>

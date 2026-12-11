@@ -1,97 +1,158 @@
-import { DEMO_KEY_NAME, DEMO_SECRET, GUARANTEE } from '@/lib/brand/landing-content';
+import { GUARANTEE } from '@/lib/brand/landing-content';
 import { SectionHeading } from '@/components/landing/section-heading';
 
-const CIPHER = '7c2e 91f4 0ad8 b3e6 a91c 5f07 e2b3 4d61 19fa 0c72 b84e d3a5';
+/** Left half of the instrument: what happens to the password, all of it in the browser. */
+function InBrowser() {
+  return (
+    <div className="flex flex-col justify-between gap-8 border-b border-line px-6 py-7 lg:border-r lg:border-b-0 lg:px-10 lg:py-[34px]">
+      <div className="flex flex-col gap-[22px]">
+        <div className="flex items-center justify-between gap-3 whitespace-nowrap">
+          <p className="text-[14px] font-semibold text-ink">{GUARANTEE.browserTitle}</p>
+          <p className="text-[12.5px] text-faint">{GUARANTEE.browserNote}</p>
+        </div>
+        <ol className="border-t border-line">
+          {GUARANTEE.steps.map((step) => (
+            <li
+              key={step.id}
+              className="flex items-center justify-between gap-4 border-b border-line py-[15px]"
+            >
+              <div className="flex min-w-0 flex-col gap-0.5">
+                {/* The cipher's name is set 12.5 regular in the frame, the other steps 14 medium. */}
+                <p
+                  className={
+                    step.id === 'seal'
+                      ? 'text-[12.5px] text-ink'
+                      : 'text-[14px] font-medium text-ink'
+                  }
+                >
+                  {step.title}
+                </p>
+                <p className="text-[13px] text-faint">{step.detail}</p>
+              </div>
+              <span className="shrink-0 rounded-full border border-line bg-l-raised px-2.5 py-[3px] text-[12px] text-muted">
+                {step.tag}
+              </span>
+            </li>
+          ))}
+        </ol>
+      </div>
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-[13px] text-faint">{GUARANTEE.capabilityLabel}</p>
+        <p className="text-right text-[14px] font-semibold text-ink">{GUARANTEE.capability}</p>
+      </div>
+    </div>
+  );
+}
 
-function step(id: string) {
-  const found = GUARANTEE.steps.find((s) => s.id === id);
-  if (!found) {
-    throw new Error(`Missing guarantee step: ${id}`);
-  }
-  return found;
+/** Right half: the request that leaves the browser, and the policy on the vault response. */
+function OnTheWire() {
+  return (
+    <div className="flex min-w-0 flex-col justify-between gap-10 bg-l-panel px-6 py-7 lg:px-10 lg:py-[34px]">
+      <div className="flex flex-col gap-[18px]">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <p className="text-[14px] font-semibold whitespace-nowrap text-ink">
+              {GUARANTEE.requestTitle}
+            </p>
+            <span className="code-chip">{GUARANTEE.endpoint}</span>
+          </div>
+          <p className="flex items-center gap-1.5 text-[12.5px] whitespace-nowrap text-sealed-ink">
+            <span aria-hidden className="size-1.5 rounded-full bg-sealed-ink" />
+            {GUARANTEE.requestStatus}
+          </p>
+        </div>
+        <dl className="rounded-[10px] border border-line bg-l-raised px-[18px] py-1.5">
+          {GUARANTEE.requestRows.map(([label, value], i) => (
+            <div
+              key={label}
+              className="flex items-center justify-between gap-3 border-b border-line py-[11px] last:border-b-0"
+            >
+              <dt className="text-[13px] text-faint">{label}</dt>
+              <dd className="min-w-0 truncate">
+                {i === 2 ? (
+                  <span className="cipher-chip">{value}</span>
+                ) : (
+                  <span
+                    className={`font-mono text-[12.5px] ${i === 0 ? 'text-ink' : 'text-muted'}`}
+                  >
+                    {value}
+                  </span>
+                )}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+      <div className="flex flex-col gap-3">
+        <div className="flex items-center justify-between gap-3 font-medium whitespace-nowrap">
+          <p className="text-[13px] text-muted">{GUARANTEE.policyTitle}</p>
+          <p className="text-[12.5px] text-sealed-ink">{GUARANTEE.policyGrade}</p>
+        </div>
+        <dl className="grid grid-cols-3 gap-2.5 xl:flex">
+          {GUARANTEE.policy.map(([label, value]) => (
+            <div
+              key={label}
+              className="flex min-w-0 flex-col gap-[3px] rounded-[9px] border border-line bg-l-raised px-[14px] py-2.5 xl:h-[54px] xl:w-[166px]"
+            >
+              <dt className="truncate text-[12px] text-faint">{label}</dt>
+              <dd className="truncate text-[13px] font-medium text-ink">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </div>
+  );
 }
 
 /**
- * The guarantee as a picture of one value: split, the point on the left and, on the right,
- * the value becoming ciphertext with no card around it. Plaintext and every key stay above the
- * amber line (this browser); only the sealed result drops below it (our server). The amber
- * line is the section's one accent.
+ * Chapter 2 (Figma 12:216, mobile 14:122): the guarantee as one instrument split down the
+ * middle. Left, every step that happens in the browser; right, the only thing that leaves it.
+ * A phone gets the request alone, as the mobile frame has it.
  */
 export function Guarantee() {
-  const argon = step('argon2id');
-  const hkdf = step('hkdf');
-  const seal = step('seal');
-  const stored = step('ciphertext');
   return (
-    <section id="guarantee" aria-labelledby="guarantee-title" className="wrap section">
-      <div className="grid grid-cols-1 gap-14 lg:grid-cols-12 lg:gap-12">
-        <div className="lg:col-span-5">
-          <SectionHeading
-            id="guarantee-title"
-            title={GUARANTEE.title}
-            continuation={GUARANTEE.continuation}
-          >
-            {GUARANTEE.alsoStored}
-          </SectionHeading>
+    <section
+      id="guarantee"
+      aria-labelledby="guarantee-title"
+      className="wrap flex flex-col gap-[18px] pt-[68px] md:gap-12 md:pt-32 lg:pt-[156px]"
+    >
+      <SectionHeading
+        id="guarantee-title"
+        title={GUARANTEE.title}
+        lead={GUARANTEE.lead}
+        mobileLead={GUARANTEE.mobileLead}
+        titleWidth="md:max-w-[780px]"
+        airy
+        className="md:gap-4"
+      />
+
+      {/* Phone: the outbound request as one card. */}
+      <div
+        data-reveal
+        className="flex flex-col gap-2.5 rounded-[12px] border border-line bg-l-raised p-4 font-inter leading-[normal] md:hidden"
+      >
+        <div className="flex items-center justify-between gap-3 text-[12px] font-medium whitespace-nowrap">
+          <p className="font-mono text-ink">{GUARANTEE.endpoint}</p>
+          <p className="text-sealed-ink">{GUARANTEE.requestStatus}</p>
         </div>
-
-        <figure data-reveal aria-labelledby="flow-caption" className="min-w-0 lg:col-span-7">
-          <figcaption id="flow-caption" className="sr-only">
-            One value, sealed. In your browser the value is typed, Argon2id and HKDF derive the
-            keys, and XChaCha20-Poly1305 seals the value. Only the ciphertext crosses to our server,
-            which holds no key to open it.
-          </figcaption>
-
-          <p className="flow-zone">{GUARANTEE.lit}</p>
-          <ol className="flow mt-5">
-            <li>
-              <p className="flow-label">Plaintext</p>
-              <div className="inset mt-2 px-4 py-3">
-                <p className="font-mono text-[12px] text-faint">{DEMO_KEY_NAME}</p>
-                <p className="mt-1 truncate font-mono text-[15px] text-ink" translate="no">
-                  {DEMO_SECRET}
-                </p>
-              </div>
-            </li>
-            <li>
-              <p className="flow-label">Keys</p>
-              <p className="mt-1 text-[0.9375rem] text-ink">
-                {argon.title} <span className="text-muted">{argon.detail}</span>
-              </p>
-              <p className="mt-0.5 text-[0.9375rem] text-ink">
-                {hkdf.title} <span className="text-muted">{hkdf.detail}</span>
-              </p>
-            </li>
-            <li>
-              <p className="flow-label">Sealed</p>
-              <p className="mt-1 text-[0.9375rem] text-ink">
-                {seal.title} <span className="text-muted">{seal.detail}</span>
-              </p>
-            </li>
-          </ol>
-
-          <div className="flow-boundary" role="presentation">
-            <span>only ciphertext crosses</span>
-          </div>
-
-          <p className="flow-zone">{GUARANTEE.dark}</p>
-          <div className="mt-5 grid grid-cols-1 gap-8 sm:grid-cols-2">
-            <div>
-              <p className="flow-label">{stored.title}</p>
-              <p className="mt-2 font-mono text-[13px] leading-6 break-words text-sealed-ink">
-                {CIPHER}
-              </p>
-              <p className="mt-2 text-sm text-muted">{stored.detail}</p>
-            </div>
-            <div>
-              <p className="flow-label">{GUARANTEE.canDo}</p>
-              <p className="mt-2 text-[1.75rem] leading-tight font-semibold tracking-[-0.03em] text-ink">
-                {GUARANTEE.verdict}
-              </p>
-            </div>
-          </div>
-        </figure>
+        <div className="font-mono text-[12px] leading-5 text-sealed-ink">
+          {GUARANTEE.mobileRequestLines.map((line) => (
+            <p key={line} className="l-pre">
+              {line}
+            </p>
+          ))}
+        </div>
+        <p className="text-[12.5px] leading-[19px] text-muted">{GUARANTEE.mobilePolicy}</p>
       </div>
+
+      <figure
+        data-reveal
+        aria-label="What the browser does with your password, and the request that leaves it"
+        className="hidden overflow-hidden rounded-[16px] border border-line bg-inset font-inter leading-[normal] md:grid lg:h-[448px] lg:grid-cols-[minmax(0,560fr)_minmax(0,600fr)]"
+      >
+        <InBrowser />
+        <OnTheWire />
+      </figure>
     </section>
   );
 }

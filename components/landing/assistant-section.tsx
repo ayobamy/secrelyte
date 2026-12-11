@@ -2,86 +2,100 @@ import { CLAUDE } from '@/lib/brand/landing-content';
 import { ConfirmCard } from '@/components/landing/confirm-card';
 import { SectionHeading } from '@/components/landing/section-heading';
 
-/** A key inside the object: starts two characters in, wraps four characters in. */
-const JSON_KEY_LINE = 'block pl-[4ch] -indent-[2ch]';
-
-function ReceivedByAssistant() {
+/** The right half: everything the assistant would receive. Names, never values. */
+function VisibleToAssistant() {
   return (
-    <div className="chip-card min-w-0 p-5 sm:p-6">
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-        <p className="text-[13px] font-medium text-ink">{CLAUDE.receives}</p>
-        <p className="flex items-center gap-1.5 font-mono text-[12px] whitespace-nowrap text-sealed-ink">
-          <span aria-hidden className="sealed-dot" />
-          no values
-        </p>
+    <div className="flex min-w-0 flex-col justify-between gap-8 bg-l-panel px-6 py-7 lg:px-10 lg:py-[34px]">
+      <div className="flex flex-col gap-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-[14px] font-semibold text-ink">{CLAUDE.visibleTitle}</p>
+          <p className="flex items-center gap-1.5 text-[12.5px] text-sealed-ink">
+            <span aria-hidden className="size-1.5 rounded-full bg-sealed-ink" />
+            {CLAUDE.visibleBadge}
+          </p>
+        </div>
+        <dl className="rounded-[10px] border border-line bg-l-raised px-[18px] py-1.5">
+          {CLAUDE.visible.map(([label, value], i) => (
+            <div
+              key={label}
+              className="flex items-center justify-between gap-3 border-b border-line py-3"
+            >
+              <dt className="text-[13px] text-faint">{label}</dt>
+              <dd className={`text-[13.5px] text-ink ${i === 0 ? 'font-medium' : ''}`}>{value}</dd>
+            </div>
+          ))}
+          <div className="flex items-center justify-between gap-3 py-3">
+            <dt className="text-[13px] text-faint">{CLAUDE.valuesLabel}</dt>
+            <dd className="cipher-chip">{CLAUDE.valuesValue}</dd>
+          </div>
+        </dl>
       </div>
-      {/* One block per JSON line with a hanging indent: on a narrow screen a long line wraps
-          under its own key instead of starting again at the left edge. */}
-      <pre className="code-plain mt-4 border-t border-line pt-4 whitespace-pre-wrap text-muted">
-        <code>
-          <span className="block pl-[2ch] -indent-[2ch]">
-            {'{ "request": "'}
-            <span className="text-ink">{CLAUDE.request}</span>
-            {'",'}
-          </span>
-          <span className={JSON_KEY_LINE}>
-            {'"product": "'}
-            <span className="text-ink">Stripe</span>
-            {'",'}
-          </span>
-          <span className={JSON_KEY_LINE}>
-            {'"keys": ['}
-            <span className="text-ink">{CLAUDE.keys.map((key) => `"${key}"`).join(', ')}</span>
-            {'],'}
-          </span>
-          <span className={JSON_KEY_LINE}>
-            {'"values": '}
-            <span className="text-sealed-ink">never included</span>
-            {' }'}
-          </span>
-        </code>
-      </pre>
-      <p className="mt-4 border-t border-line pt-4 text-sm leading-6 text-muted">
-        {CLAUDE.footnote}
-      </p>
+      <p className="text-[13px] text-faint">{CLAUDE.footnote}</p>
     </div>
   );
 }
 
 /**
- * Plain-language requests through an AI assistant. Next, and it says so first: in the heading
- * label and the lead. A centred statement over the two halves of the interlock: what you see
- * (the request and the card you confirm) and what the assistant receives (names only).
+ * Chapter 5 (Figma 13:27, mobile 14:169): plain-language requests through an AI assistant.
+ * Next, and it says so first: the badge and the lead. One frame holds both halves of the
+ * interlock: what you see (the request and the card you confirm) and what the assistant
+ * receives (names only).
  */
 export function AssistantSection() {
   return (
-    <section id="assistant" aria-labelledby="assistant-title" className="wrap section">
+    <section
+      id="assistant"
+      aria-labelledby="assistant-title"
+      className="wrap flex flex-col gap-4 pt-[72px] md:gap-[52px] md:pt-32 lg:pt-[168px]"
+    >
       <SectionHeading
         id="assistant-title"
         title={CLAUDE.title}
         continuation={CLAUDE.continuation}
         status={CLAUDE.status}
+        lead={CLAUDE.lead}
         align="center"
+        airy
+        titleWidth="md:max-w-[1080px]"
+        leadWidth="md:max-w-[640px]"
+      />
+
+      {/* Phone: the request, the proposal in one line, and what the assistant sees. */}
+      <div
+        data-reveal
+        className="flex flex-col overflow-hidden rounded-[12px] border border-line bg-l-raised font-inter leading-[normal] md:hidden"
       >
-        {CLAUDE.lead}
-      </SectionHeading>
+        <div className="flex flex-col gap-3 p-4">
+          <p className="rounded-[8px] border border-line bg-l-raised-2 px-3 py-[9px] text-[13px] leading-5 text-ink">
+            {CLAUDE.request}
+          </p>
+          <p className="text-[13px] leading-5 text-muted">{CLAUDE.mobileProposed}</p>
+        </div>
+        <div className="flex flex-col gap-2 border-t border-line bg-inset p-4 text-[12.5px]">
+          <p className="font-medium text-sealed-ink">{CLAUDE.mobileVisibleTitle}</p>
+          <div className="leading-[19px] text-muted">
+            {CLAUDE.mobileVisible.map((line) => (
+              <p key={line} className="break-words">
+                {line}
+              </p>
+            ))}
+          </div>
+        </div>
+      </div>
 
       <div
         data-reveal
-        className="mx-auto mt-14 grid max-w-[64rem] grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]"
+        className="hidden overflow-hidden rounded-[16px] border border-line bg-inset font-inter leading-[normal] md:grid lg:h-[396px] lg:grid-cols-[minmax(0,600fr)_minmax(0,560fr)]"
       >
-        <div className="min-w-0 space-y-4">
+        <div className="flex min-w-0 flex-col justify-center gap-[18px] border-b border-line px-6 py-7 lg:border-r lg:border-b-0 lg:px-9 lg:py-[30px]">
           <div className="flex justify-end">
-            <p className="w-full rounded-[var(--radius)] rounded-br-[4px] bg-raised px-4 py-2.5 text-sm leading-6 text-ink ring-1 ring-line sm:w-auto sm:max-w-sm">
+            <p className="rounded-full border border-line bg-l-raised-2 px-4 py-2.5 text-[13.5px] text-ink">
               {CLAUDE.request}
             </p>
           </div>
-          <p className="text-sm text-muted">
-            <span className="font-medium text-ink">{CLAUDE.sender}</span> {CLAUDE.proposes}
-          </p>
           <ConfirmCard />
         </div>
-        <ReceivedByAssistant />
+        <VisibleToAssistant />
       </div>
     </section>
   );
