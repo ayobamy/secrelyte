@@ -33,9 +33,20 @@ export function StepFeature({ step, children }: { step: HowStep; children: React
 }
 
 /** Phone feature: one card with the label, a one-line product moment and the step's point. */
-export function StepCard({ step, children }: { step: HowStep; children: ReactNode }) {
+export function StepCard({
+  step,
+  children,
+  gap = 'gap-3',
+}: {
+  step: HowStep;
+  children: ReactNode;
+  /** The phone frames space Pick and Reveal at 12px (14:139) and Send and Watch at 10px (14:159). */
+  gap?: 'gap-3' | 'gap-2.5';
+}) {
   return (
-    <div className="flex flex-col gap-3 rounded-[12px] border border-line bg-l-raised p-4 font-inter leading-[normal]">
+    <div
+      className={`flex flex-col ${gap} rounded-[12px] border border-line bg-l-raised p-4 font-inter leading-[normal]`}
+    >
       <StepLabel step={step} />
       {children}
       <p className="text-[16px] font-semibold text-ink">{step.title}</p>

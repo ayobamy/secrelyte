@@ -72,7 +72,13 @@ export function Evidence() {
                   rel="noopener noreferrer"
                   className="font-mono text-[12px] text-sealed-ink no-underline"
                 >
-                  {card.file} <span aria-hidden>↗</span>
+                  {card.file}{' '}
+                  <Asset
+                    name="external-link"
+                    width={14}
+                    height={14}
+                    className="inline-block align-[-2px]"
+                  />
                 </a>
               </div>
               {/* Desktop: badge, the claim, how CI tests it, and the file. */}

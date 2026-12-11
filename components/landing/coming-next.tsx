@@ -52,7 +52,7 @@ export function ComingNext() {
 
       <div data-reveal className="flex flex-col gap-[18px] md:hidden">
         {[send, watch].map((step) => (
-          <StepCard key={step.id} step={step}>
+          <StepCard key={step.id} step={step} gap="gap-2.5">
             <p className="rounded-[8px] border border-line bg-inset px-3 py-2.5 text-[12.5px] text-muted">
               {step.mobileSummary}
             </p>

@@ -275,7 +275,10 @@ test('on a phone every answer starts closed and the closing buttons share a row'
   const create = page.getByRole('link', { name: 'Create a vault' }).last();
   const unlock = page.getByRole('link', { name: 'Unlock your vault' }).last();
   const [a, b] = [await create.boundingBox(), await unlock.boundingBox()];
-  expect(a && b && Math.abs(a.y - b.y)).toBe(0);
+  if (!a || !b) throw new Error('closing buttons not rendered');
+  // Side by side: the second starts right of the first, on the same row (a wrap drops it 40px+).
+  expect(b.x).toBeGreaterThanOrEqual(a.x + a.width);
+  expect(Math.abs(a.y - b.y)).toBeLessThan(2);
 });
 
 test('home loads with zero CSP violations and zero third-party requests', async ({ page }) => {

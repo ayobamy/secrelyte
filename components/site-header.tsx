@@ -134,8 +134,9 @@ function LandingHeader({ current }: { current?: SiteHeaderProps['current'] }) {
           href="/"
           className="flex shrink-0 items-center gap-2 text-ink no-underline md:gap-2.5"
         >
-          <span className="md:hidden">
-            <Mark size={22} weight={2.7} title="" />
+          {/* The phone frame (14:70) sets a 22px box but draws the 26px mark, overflowing it. */}
+          <span className="-m-[2px] md:hidden">
+            <Mark size={26} weight={2.7} title="" />
           </span>
           <span className="hidden md:inline">
             <Mark size={26} weight={2.7} title="" />
