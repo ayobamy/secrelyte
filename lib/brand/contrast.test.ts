@@ -33,12 +33,7 @@ describe('landing (dark) text contrast', () => {
         }))
         .filter(({ ratio }) => ratio < 4.5),
     );
-    // The Figma palette puts text-3 (#7A808D) at 4.43:1 on raised-2 (#17191F). That pair is
-    // the single known miss, so no text-3 is ever set on raised-2: the hero sidebar's active
-    // row, the one place the frame did it, uses text-2 instead (components/product-preview.tsx).
-    // Any other pair under 4.5:1, or this one getting worse, fails.
-    expect(failures.map((f) => f.pair)).toEqual(['text3 on raised2']);
-    expect(failures[0].ratio).toBeGreaterThanOrEqual(4.4);
+    expect(failures).toEqual([]);
   });
 
   it('keeps the primary button label readable on amber', () => {

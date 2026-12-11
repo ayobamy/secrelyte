@@ -134,10 +134,7 @@ export function ProductPreview() {
                       {p.name}
                     </span>
                   </span>
-                  {/* text-3 on the raised-2 row would fall under 4.5:1, so the count is text-2. */}
-                  <span className={`text-[12px] ${i === 0 ? 'text-muted' : 'text-faint'}`}>
-                    {p.keys}
-                  </span>
+                  <span className="text-[12px] text-faint">{p.keys}</span>
                 </li>
               ))}
             </ul>
