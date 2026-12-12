@@ -37,6 +37,7 @@ CREATE TEMPORARY TABLE pg_temp.captured_rows (
   entry_hash     bytea,
   created_at_iso text
 );
+GRANT INSERT, SELECT ON pg_temp.captured_rows TO service_role;
 
 SELECT plan(15);
 
@@ -119,6 +120,7 @@ SELECT 'b1', id, prev_hash, entry_hash, created_at_iso
     '{"type":"user"}',
     '{"method":"password"}'
   );
+RESET ROLE;
 
 SELECT is(
   (SELECT prev_hash FROM pg_temp.captured_rows WHERE tag = 'a1'),
@@ -156,7 +158,6 @@ SELECT is(
   decode(repeat('00', 32), 'hex'),
   'second user chain starts independently at zero genesis'
 );
-RESET ROLE;
 
 -- 10-13. Owner reads own audit chain in order; other user isolated
 SELECT pg_temp.set_jwt('a1000000-0000-4000-8000-000000000001', 'authenticated');
@@ -175,7 +176,7 @@ SELECT is(
 
 SELECT matches(
   (SELECT created_at_iso FROM public.list_own_audit_chain(50) LIMIT 1),
-  '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{6}Z$',
+  '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\.[0-9]{6}Z$',
   'created_at_iso renders canonical UTC microsecond format'
 );
 RESET ROLE;
