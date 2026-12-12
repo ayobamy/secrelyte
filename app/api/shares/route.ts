@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { CreateShareInput } from '@/contracts/sharing';
+import { sendShareCreatedEmail } from '@/services/notify';
 import {
   createShare,
   type CreateShareDeps,
@@ -7,7 +8,8 @@ import {
   type ShareRecord,
 } from '@/services/sharing';
 import { bytesToPgHex } from '@/lib/bytea';
-import { getBlindIndexPepper } from '@/lib/env.server';
+import { getBlindIndexPepper, getResendConfig } from '@/lib/env.server';
+import { fromThisSite } from '@/lib/share-http';
 import { readErrorBits, sessionRefusalStatus } from '@/lib/signup-errors';
 import { createServerSupabase } from '@/lib/supabase/server';
 
@@ -17,24 +19,6 @@ export const runtime = 'nodejs';
 const MAX_BODY_CHARS = 131_072;
 
 const refuse = (status: number, error: string) => NextResponse.json({ error }, { status });
-
-/**
- * The session rides in a cookie, so this must only answer the app's own pages: another site
- * can make a browser post here with the cookie attached. A cross-site Origin or Fetch Metadata
- * header is refused; JSON-only (checked below) stops plain form posts, which skip CORS.
- */
-function fromThisSite(req: Request): boolean {
-  if (req.headers.get('sec-fetch-site') === 'cross-site') return false;
-  const origin = req.headers.get('origin');
-  if (origin === null) return true;
-  // Behind chained proxies the header is a list; the first entry is the host the browser used.
-  const host = (req.headers.get('x-forwarded-host') ?? req.headers.get('host'))?.split(',')[0];
-  try {
-    return host !== undefined && new URL(origin).host === host.trim();
-  } catch {
-    return false;
-  }
-}
 
 type Supabase = Awaited<ReturnType<typeof createServerSupabase>>;
 
@@ -78,6 +62,41 @@ function sessionDeps(supabase: Supabase, pepper: Uint8Array | null): CreateShare
   };
 }
 
+export async function GET() {
+  try {
+    const supabase = await createServerSupabase();
+    const {
+      data: { user },
+      error: authError,
+    } = await supabase.auth.getUser();
+    if (!user) {
+      const status = sessionRefusalStatus(authError);
+      return refuse(status, status === 503 ? 'AUTH_UNAVAILABLE' : 'AUTH_REQUIRED');
+    }
+    const { data, error } = await supabase.rpc('list_own_shares');
+    if (error) throw error;
+    const rows = (Array.isArray(data) ? data : []).map((row) => ({
+      id: String(row.id),
+      recipientCiphertext: String(row.recipient_ciphertext),
+      itemCount: Number(row.item_count),
+      expiresAt: new Date(String(row.expires_at)).toISOString(),
+      maxViews: Number(row.max_views),
+      viewCount: Number(row.view_count),
+      revokedAt: row.revoked_at ? new Date(String(row.revoked_at)).toISOString() : null,
+      lockedAt: row.locked_at ? new Date(String(row.locked_at)).toISOString() : null,
+      createdAt: new Date(String(row.created_at)).toISOString(),
+    }));
+    return NextResponse.json(
+      { shares: rows },
+      { status: 200, headers: { 'Cache-Control': 'no-store' } },
+    );
+  } catch (err) {
+    const bits = readErrorBits(err);
+    console.error('shares: list failed', bits.code || 'no-code', bits.status);
+    return refuse(500, 'SHARE_LIST_FAILED');
+  }
+}
+
 export async function POST(req: Request) {
   if (!fromThisSite(req)) return refuse(403, 'FORBIDDEN');
   if (req.headers.get('content-type')?.split(';')[0]?.trim() !== 'application/json') {
@@ -116,6 +135,22 @@ export async function POST(req: Request) {
       parsed.data,
     );
     if (!outcome.ok) return refuse(outcome.status, outcome.error);
+
+    const resend = getResendConfig();
+    if (resend) {
+      try {
+        await sendShareCreatedEmail(resend, {
+          to: parsed.data.recipientEmail,
+          itemCount: parsed.data.secretIds.length,
+          expiresAt: outcome.result.expiresAt,
+          maxViews: parsed.data.maxViews,
+        });
+      } catch (mailErr) {
+        const bits = readErrorBits(mailErr);
+        console.error('shares: email notify failed', bits.code || 'no-code', bits.status);
+      }
+    }
+
     return NextResponse.json(outcome.result, { status: 201 });
   } catch (err) {
     // Codes only: the body holds the recipient address and ciphertext, neither belongs in logs.

@@ -5,3 +5,10 @@ export function bytesToPgHex(bytes: Uint8Array): string {
   }
   return hex;
 }
+
+export function pgHexToBytes(value: string): Uint8Array {
+  if (value.startsWith('\\x') || value.startsWith('0x')) {
+    return Uint8Array.from(Buffer.from(value.slice(2), 'hex'));
+  }
+  return Uint8Array.from(Buffer.from(value, 'hex'));
+}

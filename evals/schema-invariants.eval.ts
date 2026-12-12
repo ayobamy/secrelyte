@@ -28,6 +28,7 @@ describe('schema invariants eval', () => {
       '0013_store_signup_keys.sql',
       '0014_repair_legacy_json_wraps.sql',
       '0015_create_share.sql',
+      '0016_share_access_and_revoke.sql',
     ]);
   });
 
@@ -61,6 +62,9 @@ describe('schema invariants eval', () => {
         'ack_recovery_kit',
         'kdf_params_for_email',
         'store_signup_keys',
+        'revoke_share',
+        'list_own_shares',
+        'verify_share_otp',
       ]),
     );
     expect(sql).toContain("SECURITY DEFINER\nSET search_path = ''");
@@ -101,5 +105,29 @@ describe('schema invariants eval', () => {
       .join('\n');
     expect(statements).not.toMatch(/\bGRANT\b/i);
     expect(rollback).toContain('DROP FUNCTION IF EXISTS public.create_share');
+  });
+
+  it('grants revoke_share and list_own_shares only to authenticated and avoids GRANT in 0016 rollback', () => {
+    const sql = read('0016_share_access_and_revoke.sql');
+    expect(sql).toMatch(
+      /REVOKE ALL ON FUNCTION public\.revoke_share\(uuid\)\s+FROM PUBLIC, anon, service_role;/,
+    );
+    expect(sql).toMatch(
+      /GRANT EXECUTE ON FUNCTION public\.revoke_share\(uuid\)\s+TO authenticated;/,
+    );
+    expect(sql).toMatch(
+      /REVOKE ALL ON FUNCTION public\.list_own_shares\(\)\s+FROM PUBLIC, anon, service_role;/,
+    );
+    expect(sql).toMatch(
+      /GRANT EXECUTE ON FUNCTION public\.list_own_shares\(\)\s+TO authenticated;/,
+    );
+
+    const rollback = readFileSync('supabase/rollbacks/0016_rollback.sql', 'utf8');
+    const statements = rollback
+      .split('\n')
+      .filter((line) => !line.trim().startsWith('--'))
+      .join('\n');
+    expect(statements).not.toMatch(/\bGRANT\b/i);
+    expect(rollback).toContain('DROP TABLE IF EXISTS public.share_sessions');
   });
 });

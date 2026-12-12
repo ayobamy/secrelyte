@@ -1,5 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { getBlindIndexPepper, serverEnvSchema, supabaseAdminEnvSchema } from './env.server';
+import {
+  getBlindIndexPepper,
+  getResendConfig,
+  getShareSessionSecret,
+  getUpstashConfig,
+  serverEnvSchema,
+  supabaseAdminEnvSchema,
+} from './env.server';
 
 describe('serverEnvSchema', () => {
   it('accepts a secret key with the sb_secret_ prefix', () => {
@@ -59,5 +66,46 @@ describe('getBlindIndexPepper', () => {
       vi.stubEnv('EMAIL_BLIND_INDEX_PEPPER', bad);
       expect(() => getBlindIndexPepper(), bad.length.toString()).toThrow();
     }
+  });
+});
+
+describe('getShareSessionSecret, getResendConfig, and getUpstashConfig', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it('decodes SHARE_SESSION_SECRET strictly without fallback', () => {
+    vi.stubEnv('SHARE_SESSION_SECRET', undefined);
+    expect(getShareSessionSecret()).toBeNull();
+    vi.stubEnv('SHARE_SESSION_SECRET', 'ab'.repeat(32));
+    expect(getShareSessionSecret()?.byteLength).toBe(32);
+    vi.stubEnv('SHARE_SESSION_SECRET', 'bad');
+    expect(() => getShareSessionSecret()).toThrow();
+  });
+
+  it('returns null for unset RESEND_API_KEY and validates format when present', () => {
+    vi.stubEnv('RESEND_API_KEY', undefined);
+    expect(getResendConfig()).toBeNull();
+    vi.stubEnv('RESEND_API_KEY', 're_test_123');
+    vi.stubEnv('RESEND_FROM_EMAIL', 'Vault <vault@example.com>');
+    expect(getResendConfig()).toEqual({
+      apiKey: 're_test_123',
+      from: 'Vault <vault@example.com>',
+    });
+    vi.stubEnv('RESEND_API_KEY', 'invalid');
+    expect(() => getResendConfig()).toThrow();
+  });
+
+  it('requires both Upstash env vars together or neither', () => {
+    vi.stubEnv('UPSTASH_REDIS_REST_URL', undefined);
+    vi.stubEnv('UPSTASH_REDIS_REST_TOKEN', undefined);
+    expect(getUpstashConfig()).toBeNull();
+    vi.stubEnv('UPSTASH_REDIS_REST_URL', 'https://example.upstash.io');
+    expect(() => getUpstashConfig()).toThrow();
+    vi.stubEnv('UPSTASH_REDIS_REST_TOKEN', 'upstash-secret');
+    expect(getUpstashConfig()).toEqual({
+      url: 'https://example.upstash.io',
+      restToken: 'upstash-secret',
+    });
   });
 });

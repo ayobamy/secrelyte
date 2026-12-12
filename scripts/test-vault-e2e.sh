@@ -49,8 +49,12 @@ export SUPABASE_SECRET_KEY="$SECRET_KEY"
 # then proves this server secret never reaches the client bundle.
 EMAIL_BLIND_INDEX_PEPPER="$(openssl rand -hex 32)"
 export EMAIL_BLIND_INDEX_PEPPER
+SHARE_SESSION_SECRET="$(openssl rand -hex 32)"
+export SHARE_SESSION_SECRET
+export SECRELYTE_ALLOW_MEMORY_RATE_LIMIT=1
 if [ -n "${GITHUB_ACTIONS:-}" ]; then
   echo "::add-mask::$EMAIL_BLIND_INDEX_PEPPER"
+  echo "::add-mask::$SHARE_SESSION_SECRET"
 fi
 export E2E_VAULT=1
 

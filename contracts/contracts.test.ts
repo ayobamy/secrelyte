@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { Envelope } from './primitives';
 import { Product, SecretRef } from './vault';
-import { CreateShareInput, CreateShareResult, ShareState } from './sharing';
+import {
+  CreateShareInput,
+  CreateShareResult,
+  ShareOtpRequestInput,
+  ShareOtpVerifyInput,
+  SharePayloadResult,
+  ShareRevokeResult,
+  ShareState,
+} from './sharing';
 import { ProposeShareArgs, ToolProposal } from './agent';
 import { ErrorCode, ErrorHttpStatus } from './errors';
 
@@ -152,6 +160,35 @@ describe('ShareState', () => {
     expect(ShareState.parse({ state: 'unavailable' })).toEqual({ state: 'unavailable' });
     expect(ShareState.safeParse({ state: 'expired' }).success).toBe(false);
     expect(ShareState.safeParse({ state: 'revoked' }).success).toBe(false);
+    expect(
+      ShareState.parse({
+        state: 'verify_required',
+        shareId: UUID,
+        hasPassphrase: true,
+        itemCount: 2,
+        expiresAt: ISO,
+      }),
+    ).toMatchObject({ state: 'verify_required', hasPassphrase: true, itemCount: 2 });
+  });
+
+  it('parses OTP request, OTP verify, payload, and revoke contracts', () => {
+    expect(ShareOtpRequestInput.parse({ email: 'dana@agency.example' }).email).toBe(
+      'dana@agency.example',
+    );
+    expect(ShareOtpVerifyInput.parse({ code: '482910' }).code).toBe('482910');
+    expect(ShareOtpVerifyInput.safeParse({ code: '12345' }).success).toBe(false);
+    expect(
+      SharePayloadResult.parse({
+        shareId: UUID,
+        payload: envelope,
+        wrappedSdek: CT,
+        passphraseSalt: null,
+        viewCount: 1,
+        maxViews: 3,
+        expiresAt: ISO,
+      }).viewCount,
+    ).toBe(1);
+    expect(ShareRevokeResult.parse({ shareId: UUID, revokedAt: ISO }).shareId).toBe(UUID);
   });
 });
 

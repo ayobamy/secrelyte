@@ -32,8 +32,37 @@ export const ShareState = z.discriminatedUnion('state', [
     state: z.literal('verify_required'),
     shareId: Uuid,
     hasPassphrase: z.boolean(),
+    itemCount: z.number().int().min(1).max(50).optional(),
+    expiresAt: z.string().datetime().optional(),
   }),
   z.object({ state: z.literal('unavailable') }),
   z.object({ state: z.literal('locked') }),
 ]);
 export type ShareState = z.infer<typeof ShareState>;
+
+export const ShareOtpRequestInput = z.object({
+  email: z.string().email().max(254),
+});
+export type ShareOtpRequestInput = z.infer<typeof ShareOtpRequestInput>;
+
+export const ShareOtpVerifyInput = z.object({
+  code: z.string().regex(/^\d{6}$/, 'must be 6 digits'),
+});
+export type ShareOtpVerifyInput = z.infer<typeof ShareOtpVerifyInput>;
+
+export const SharePayloadResult = z.object({
+  shareId: Uuid,
+  payload: Envelope,
+  wrappedSdek: B64Url,
+  passphraseSalt: B64Url.nullable(),
+  viewCount: z.number().int().min(1).max(20),
+  maxViews: z.number().int().min(1).max(20),
+  expiresAt: z.string().datetime(),
+});
+export type SharePayloadResult = z.infer<typeof SharePayloadResult>;
+
+export const ShareRevokeResult = z.object({
+  shareId: Uuid,
+  revokedAt: z.string().datetime(),
+});
+export type ShareRevokeResult = z.infer<typeof ShareRevokeResult>;

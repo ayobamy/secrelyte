@@ -46,14 +46,23 @@ describe('sharing invariants eval', () => {
 
   // The body holds the recipient address and ciphertext; logs get fixed text and error codes.
   // An allow-list, not a deny-list: any other argument (a renamed variable included) fails.
-  it('logs nothing from the share request', () => {
-    const route = readFileSync('app/api/shares/route.ts', 'utf8');
-    const calls = [...route.matchAll(/console\.\w+\(([^;]*)\);/g)].map((m) => m[1] ?? '');
-    expect(calls.length).toBeGreaterThan(0);
+  it('logs nothing from share requests across all share endpoints', () => {
+    const routeFiles = [
+      'app/api/shares/route.ts',
+      'app/api/shares/[id]/otp/route.ts',
+      'app/api/shares/[id]/verify/route.ts',
+      'app/api/shares/[id]/payload/route.ts',
+      'app/api/shares/[id]/revoke/route.ts',
+    ];
     const allowed = /^(?:'[^']*'|bits\.code \|\| 'no-code'|bits\.status)$/;
-    for (const call of calls) {
-      for (const arg of call.split(',').map((a) => a.trim())) {
-        expect(arg, call).toMatch(allowed);
+    for (const file of routeFiles) {
+      const route = readFileSync(file, 'utf8');
+      const calls = [...route.matchAll(/console\.\w+\(([^;]*)\);/g)].map((m) => m[1] ?? '');
+      expect(calls.length, file).toBeGreaterThan(0);
+      for (const call of calls) {
+        for (const arg of call.split(',').map((a) => a.trim())) {
+          expect(arg, `${file}: ${call}`).toMatch(allowed);
+        }
       }
     }
     for (const file of sources('services/sharing')) {
@@ -61,15 +70,19 @@ describe('sharing invariants eval', () => {
     }
   });
 
-  // A missing pepper must reach createShare as null (503, fail closed). A fallback key would
-  // index every address under a value anyone can know.
-  it('passes the pepper through with no fallback', () => {
+  // Missing peppers or session secrets must fail closed (: null), never fall back to a constant.
+  it('passes pepper and share session secret through with no fallback', () => {
     const route = readFileSync('app/api/shares/route.ts', 'utf8');
     expect(route).toContain('sessionDeps(supabase, getBlindIndexPepper())');
     expect(route).not.toMatch(/getBlindIndexPepper\(\)\s*(\?\?|\|\||\?)/);
     const env = readFileSync('lib/env.server.ts', 'utf8');
-    const reader = env.slice(env.indexOf('export function getBlindIndexPepper'));
-    expect(reader.slice(0, reader.indexOf('\n}\n'))).toContain(': null');
+    for (const fn of ['getBlindIndexPepper', 'getShareSessionSecret']) {
+      const reader = env.slice(env.indexOf(`export function ${fn}`));
+      expect(reader.slice(0, reader.indexOf('\n}\n')), fn).toContain(': null');
+    }
+    const serverBarrel = readFileSync('services/sharing/server.ts', 'utf8');
+    expect(serverBarrel.startsWith("import 'server-only';")).toBe(true);
+    expect(readFileSync('services/sharing/index.ts', 'utf8')).not.toContain('server');
   });
 
   // Lookups go by hash; the check after one must not exit early and leak where bytes differ.
