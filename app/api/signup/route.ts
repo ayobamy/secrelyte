@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { actorFromRequest, safeAppendAuditEvent } from '@/services/audit/server';
 import { SignupRequest } from '@/contracts/vault';
 import { b64urlToBytes } from '@/lib/b64url';
 import { bytesToPgHex } from '@/lib/bytea';
@@ -119,6 +120,14 @@ export async function POST(req: Request) {
       await rollbackUser(admin, userId);
       return NextResponse.json({ error: 'KEYS_FAILED' }, { status: 500 });
     }
+    await safeAppendAuditEvent({
+      userId,
+      eventType: 'auth.signup',
+      resourceType: 'account',
+      resourceId: userId,
+      actor: await actorFromRequest(req, { type: 'user', id: userId, label: body.email }),
+      payload: { method: 'password' },
+    });
     return NextResponse.json({
       userId,
       confirmRequired: !confirm,

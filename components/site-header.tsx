@@ -10,7 +10,7 @@ type SiteHeaderProps = {
    * sign-in screens, which have one job, so the nav shrinks to the other sign-in route.
    */
   variant?: 'marketing' | 'app' | 'auth';
-  current?: 'vault' | 'share' | 'security' | 'pricing' | 'legal';
+  current?: 'vault' | 'share' | 'audit' | 'security' | 'pricing' | 'legal';
   /** The auth variant's single link: Unlock on signup, Create a vault on login. */
   authLink?: { href: '/login' | '/signup'; label: string };
   /** Keeps the header in view while the page scrolls. */
@@ -87,6 +87,14 @@ function AppNav({ current }: { current?: SiteHeaderProps['current'] }) {
         className={navClass(current === 'share')}
       >
         Share
+      </Link>
+      <Link
+        prefetch
+        href="/audit"
+        aria-current={current === 'audit' ? 'page' : undefined}
+        className={navClass(current === 'audit')}
+      >
+        Audit
       </Link>
     </nav>
   );

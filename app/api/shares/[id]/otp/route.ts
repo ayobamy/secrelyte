@@ -2,7 +2,12 @@ import { NextResponse } from 'next/server';
 import { Uuid } from '@/contracts/primitives';
 import { ShareOtpRequestInput } from '@/contracts/sharing';
 import { createRuntimeShareAccessDeps, requestShareOtp } from '@/services/sharing/server';
-import { fromThisSite, readBoundedJson, refuseShareJson } from '@/lib/share-http';
+import {
+  clientIpFromRequest,
+  fromThisSite,
+  readBoundedJson,
+  refuseShareJson,
+} from '@/lib/share-http';
 import { readErrorBits } from '@/lib/signup-errors';
 
 export const runtime = 'nodejs';
@@ -20,7 +25,12 @@ export async function POST(req: Request, context: { params: Promise<{ id: string
   if (!parsed.success) return refuseShareJson(400, 'INVALID_BODY');
 
   try {
-    const outcome = await requestShareOtp(createRuntimeShareAccessDeps(), id, parsed.data.email);
+    const outcome = await requestShareOtp(
+      createRuntimeShareAccessDeps(),
+      id,
+      parsed.data.email,
+      clientIpFromRequest(req),
+    );
     if (!outcome.ok) {
       return refuseShareJson(
         outcome.status,

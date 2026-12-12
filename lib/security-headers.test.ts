@@ -2,9 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { buildCsp, gradeHeaders, isStrictPath, securityHeaders } from './security-headers';
 
 describe('isStrictPath', () => {
-  it('treats vault and share routes as the no-third-party zone', () => {
+  it('treats vault, audit, and share routes as the no-third-party zone', () => {
     expect(isStrictPath('/vault')).toBe(true);
     expect(isStrictPath('/vault/p/abc')).toBe(true);
+    expect(isStrictPath('/audit')).toBe(true);
+    expect(isStrictPath('/audit/export')).toBe(true);
     expect(isStrictPath('/s/token')).toBe(true);
     expect(isStrictPath('/login')).toBe(true);
     expect(isStrictPath('/signup')).toBe(true);
@@ -76,7 +78,7 @@ describe('securityHeaders + grade', () => {
       supabaseOrigin: null,
     });
     expect(prodStrict['Cross-Origin-Embedder-Policy']).toBe('require-corp');
-    for (const pathname of ['/vault', '/login', '/s/token']) {
+    for (const pathname of ['/vault', '/audit', '/login', '/s/token']) {
       expect(
         securityHeaders({ pathname, nonce: 'n', isDev: false, isProd: true, supabaseOrigin: null })[
           'Cross-Origin-Embedder-Policy'

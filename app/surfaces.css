@@ -151,6 +151,18 @@
   color: var(--l-text-2);
 }
 
+.app-dark .pill[data-tone='sealed'] {
+  border-color: color-mix(in srgb, var(--l-sealed) 38%, transparent);
+  background: color-mix(in srgb, var(--l-sealed) 10%, var(--l-inset));
+  color: var(--l-sealed);
+}
+
+.app-dark .pill[data-tone='error'] {
+  border-color: var(--l-exposed-border);
+  background: var(--l-exposed-well);
+  color: var(--l-exposed);
+}
+
 .app-dark .tag-live {
   background: var(--l-text);
   color: var(--l-canvas);

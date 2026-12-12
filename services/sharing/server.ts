@@ -1,4 +1,5 @@
 import 'server-only';
+import { safeAppendAuditEvent } from '@/services/audit/server';
 import {
   sendOwnerShareAlertEmail,
   sendShareOtpEmail,
@@ -106,6 +107,19 @@ export function createRuntimeShareAccessDeps(): ShareAccessDeps {
     sessionSecret: getShareSessionSecret(),
     rateLimiter: runtimeRateLimiter(),
     notifier: runtimeNotifier(),
+    onAudit: async (event) => {
+      await safeAppendAuditEvent({
+        userId: event.userId,
+        eventType: event.eventType,
+        resourceType: 'share',
+        resourceId: event.resourceId,
+        actor: {
+          type: 'recipient',
+          ipTrunc: event.ipTrunc,
+        },
+        payload: event.payload ?? {},
+      });
+    },
     resolveByTokenHash: async (tokenHash) => {
       const { data, error } = await admin.rpc('resolve_share_by_token_hash', {
         p_token_hash: bytesToPgHex(tokenHash),

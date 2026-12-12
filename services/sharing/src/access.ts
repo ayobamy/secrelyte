@@ -1,4 +1,5 @@
 import { createHash, createHmac, randomInt } from 'node:crypto';
+import type { AuditEventType } from '@/contracts/audit';
 import type { OwnerShareAlertEvent } from '@/services/notify';
 import type { SharePayloadResult, ShareRevokeResult, ShareState } from '@/contracts/sharing';
 import { AAD, normalizeEmail, toB64url, utf8, type EnvelopeV1 } from '@/services/crypto';
@@ -96,6 +97,13 @@ export type ShareAccessDeps = {
     shareId: string,
     sessionTokenHash: Uint8Array,
   ) => Promise<ReadWithSessionDbResult | null>;
+  onAudit?: (event: {
+    userId: string;
+    eventType: AuditEventType;
+    resourceId: string;
+    ipTrunc?: string;
+    payload?: Record<string, unknown>;
+  }) => Promise<void>;
   timingFloorMs?: number;
   clock?: () => number;
   sleep?: (ms: number) => Promise<void>;
@@ -150,6 +158,18 @@ async function safeAlert(
     await deps.notifier.sendOwnerAlert(input);
   } catch {
     // Owner alerts are best-effort so downstream email issues never break verification state.
+  }
+}
+
+async function safeAudit(
+  deps: ShareAccessDeps,
+  event: Parameters<NonNullable<ShareAccessDeps['onAudit']>>[0],
+): Promise<void> {
+  if (!deps.onAudit) return;
+  try {
+    await deps.onAudit(event);
+  } catch {
+    // Audit logging must not block share access flows.
   }
 }
 
@@ -222,6 +242,13 @@ export async function resolveShareState(
         occurredAt: new Date(clock()).toISOString(),
       });
     }
+    await safeAudit(deps, {
+      userId: row.ownerId,
+      eventType: 'share.expired_access_attempt',
+      resourceId: row.id,
+      ipTrunc: clientIp,
+      payload: { shareId: row.id, reason: 'lookup_unavailable' },
+    });
     return finishAfter(startedAt, floorMs, clock, sleep, { state: 'unavailable' });
   }
   if (row.lockedAt !== null) {
@@ -254,6 +281,7 @@ export async function requestShareOtp(
   deps: ShareAccessDeps,
   shareId: string,
   recipientAddress: string,
+  clientIp?: string,
 ): Promise<RequestOtpOutcome> {
   const clock = deps.clock ?? Date.now;
   const sleep = deps.sleep ?? defaultSleep;
@@ -307,6 +335,15 @@ export async function requestShareOtp(
     if (matches) {
       const code = (deps.generateOtpCode ?? defaultOtpCode)();
       const issued = await deps.issueOtp(row.id, sha256(utf8(code)), OTP_TTL_SECONDS);
+      if (issued) {
+        await safeAudit(deps, {
+          userId: row.ownerId,
+          eventType: 'share.otp_sent',
+          resourceId: row.id,
+          ipTrunc: clientIp,
+          payload: { shareId: row.id },
+        });
+      }
       if (issued && deps.notifier) {
         try {
           await deps.notifier.sendOtp(normalizeEmail(recipientAddress), code, OTP_TTL_SECONDS / 60);
@@ -329,12 +366,21 @@ export async function requestShareOtp(
         });
       }
     }
-  } else if (row && row.ownerEmail && isUnavailable(row, clock())) {
-    await safeAlert(deps, {
-      to: row.ownerEmail,
-      event: 'unavailable_attempt',
-      shareId: row.id,
-      occurredAt: new Date(clock()).toISOString(),
+  } else if (row && isUnavailable(row, clock())) {
+    if (row.ownerEmail) {
+      await safeAlert(deps, {
+        to: row.ownerEmail,
+        event: 'unavailable_attempt',
+        shareId: row.id,
+        occurredAt: new Date(clock()).toISOString(),
+      });
+    }
+    await safeAudit(deps, {
+      userId: row.ownerId,
+      eventType: 'share.expired_access_attempt',
+      resourceId: row.id,
+      ipTrunc: clientIp,
+      payload: { shareId: row.id, reason: 'otp_request_unavailable' },
     });
   }
 
@@ -398,6 +444,18 @@ export async function verifyShareOtp(
   );
 
   if (outcome.status === 'invalid_code') {
+    if (deps.onAudit) {
+      const meta = await deps.resolveById(shareId);
+      if (meta) {
+        await safeAudit(deps, {
+          userId: meta.ownerId,
+          eventType: 'share.otp_failed',
+          resourceId: shareId,
+          ipTrunc: clientIp,
+          payload: { shareId, attemptNumber: 5 - outcome.remainingAttempts },
+        });
+      }
+    }
     return {
       ok: false,
       status: 401,
@@ -407,7 +465,7 @@ export async function verifyShareOtp(
   }
 
   if (outcome.status === 'locked') {
-    if (outcome.lockedNow && deps.notifier) {
+    if (outcome.lockedNow && (deps.notifier || deps.onAudit)) {
       const meta = await deps.resolveById(shareId);
       if (meta?.ownerEmail) {
         await safeAlert(deps, {
@@ -417,12 +475,21 @@ export async function verifyShareOtp(
           occurredAt: new Date(clock()).toISOString(),
         });
       }
+      if (meta) {
+        await safeAudit(deps, {
+          userId: meta.ownerId,
+          eventType: 'share.locked',
+          resourceId: shareId,
+          ipTrunc: clientIp,
+          payload: { shareId, reason: 'otp_five_strikes' },
+        });
+      }
     }
     return { ok: false, status: 423, error: 'SHARE_LOCKED' };
   }
 
   if (outcome.status === 'unavailable') {
-    const meta = deps.notifier ? await deps.resolveById(shareId) : null;
+    const meta = deps.notifier || deps.onAudit ? await deps.resolveById(shareId) : null;
     if (meta?.ownerEmail) {
       await safeAlert(deps, {
         to: meta.ownerEmail,
@@ -431,11 +498,20 @@ export async function verifyShareOtp(
         occurredAt: new Date(clock()).toISOString(),
       });
     }
+    if (meta) {
+      await safeAudit(deps, {
+        userId: meta.ownerId,
+        eventType: 'share.expired_access_attempt',
+        resourceId: shareId,
+        ipTrunc: clientIp,
+        payload: { shareId, reason: 'verify_unavailable' },
+      });
+    }
     return { ok: false, status: 410, error: 'SHARE_UNAVAILABLE' };
   }
 
   const payload = await formatSharePayload(shareId, outcome);
-  if (deps.notifier) {
+  if (deps.notifier || deps.onAudit) {
     const meta = await deps.resolveById(shareId);
     if (meta?.ownerEmail) {
       await safeAlert(deps, {
@@ -445,6 +521,19 @@ export async function verifyShareOtp(
         occurredAt: new Date(clock()).toISOString(),
         viewCount: outcome.viewCount,
         maxViews: outcome.maxViews,
+      });
+    }
+    if (meta) {
+      await safeAudit(deps, {
+        userId: meta.ownerId,
+        eventType: 'share.viewed',
+        resourceId: shareId,
+        ipTrunc: clientIp,
+        payload: {
+          shareId,
+          viewNumber: outcome.viewCount,
+          maxViews: outcome.maxViews,
+        },
       });
     }
   }

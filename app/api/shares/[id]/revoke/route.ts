@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { Uuid } from '@/contracts/primitives';
+import { actorFromRequest, safeAppendAuditEvent } from '@/services/audit/server';
 import { revokeShareById } from '@/services/sharing/server';
 import { fromThisSite, refuseShareJson } from '@/lib/share-http';
 import { readErrorBits, sessionRefusalStatus } from '@/lib/signup-errors';
@@ -40,6 +41,14 @@ export async function POST(req: Request, context: { params: Promise<{ id: string
       id,
     );
     if (!outcome.ok) return refuseShareJson(outcome.status, outcome.error);
+    await safeAppendAuditEvent({
+      userId: user.id,
+      eventType: 'share.revoked',
+      resourceType: 'share',
+      resourceId: id,
+      actor: await actorFromRequest(req, { type: 'user', id: user.id, label: user.email }),
+      payload: { shareId: id, reason: 'owner_revoked' },
+    });
     return NextResponse.json(outcome.result, {
       status: 200,
       headers: { 'Cache-Control': 'no-store' },

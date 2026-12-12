@@ -9,6 +9,8 @@ export function isStrictPath(pathname: string): boolean {
   return (
     pathname === '/vault' ||
     pathname.startsWith('/vault/') ||
+    pathname === '/audit' ||
+    pathname.startsWith('/audit/') ||
     pathname.startsWith('/s/') ||
     pathname === '/login' ||
     pathname === '/signup'

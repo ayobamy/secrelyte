@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { CreateShareInput } from '@/contracts/sharing';
+import { actorFromRequest, hashDomain, safeAppendAuditEvent } from '@/services/audit/server';
 import { sendShareCreatedEmail } from '@/services/notify';
 import {
   createShare,
@@ -135,6 +136,21 @@ export async function POST(req: Request) {
       parsed.data,
     );
     if (!outcome.ok) return refuse(outcome.status, outcome.error);
+
+    await safeAppendAuditEvent({
+      userId: user.id,
+      eventType: 'share.created',
+      resourceType: 'share',
+      resourceId: parsed.data.shareId,
+      actor: await actorFromRequest(req, { type: 'user', id: user.id, label: user.email }),
+      payload: {
+        shareId: parsed.data.shareId,
+        itemCount: parsed.data.secretIds.length,
+        expiresInHours: parsed.data.expiresInHours,
+        maxViews: parsed.data.maxViews,
+        recipientDomainHash: await hashDomain(parsed.data.recipientEmail),
+      },
+    });
 
     const resend = getResendConfig();
     if (resend) {

@@ -10,7 +10,8 @@ import {
   ShareRevokeResult,
   ShareState,
 } from './sharing';
-import { ProposeShareArgs, ToolProposal } from './agent';
+import { ToolProposal, ProposeShareArgs } from './agent';
+import { AuditExportBundle, AuditTimelineResponse } from './audit';
 import { ErrorCode, ErrorHttpStatus } from './errors';
 
 const NONCE = 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA';
@@ -225,5 +226,42 @@ describe('ErrorCode', () => {
   it('maps unauthorized to NOT_FOUND so the endpoint is not an oracle', () => {
     expect(ErrorHttpStatus[ErrorCode.NOT_FOUND]).toBe(404);
     expect(ErrorHttpStatus[ErrorCode.SHARE_UNAVAILABLE]).toBe(404);
+  });
+});
+
+describe('Audit contracts', () => {
+  it('parses valid audit timeline responses and export bundles', () => {
+    const hash = 'a'.repeat(64);
+    const genesis = '0'.repeat(64);
+    const entry = {
+      id: 1,
+      eventType: 'auth.signup' as const,
+      resourceType: 'account',
+      resourceId: UUID,
+      actor: { type: 'user' as const, label: 'a***@secrelyte.app' },
+      payload: { method: 'password' },
+      prevHash: genesis,
+      entryHash: hash,
+      createdAt: '2026-12-12T10:00:00.000000Z',
+    };
+    const timeline = AuditTimelineResponse.parse({
+      entries: [entry],
+      totalCount: 1,
+      verification: { ok: true, checkedCount: 1, headHash: hash },
+      alerts: [],
+    });
+    expect(timeline.totalCount).toBe(1);
+
+    const bundle = AuditExportBundle.parse({
+      version: 1,
+      format: 'secrelyte-audit-bundle-v1',
+      exportedAt: ISO,
+      hashAlgorithm: 'sha256',
+      preimageFormat:
+        'prev_hash_32b || utf8(eventType|resourceType|resourceId|canonicalActor|canonicalPayload|createdAtUtcMicros)',
+      verification: { ok: true, checkedCount: 1, headHash: hash },
+      entries: [entry],
+    });
+    expect(bundle.version).toBe(1);
   });
 });

@@ -29,6 +29,7 @@ describe('schema invariants eval', () => {
       '0014_repair_legacy_json_wraps.sql',
       '0015_create_share.sql',
       '0016_share_access_and_revoke.sql',
+      '0017_audit_append_and_verify.sql',
     ]);
   });
 
@@ -65,6 +66,8 @@ describe('schema invariants eval', () => {
         'revoke_share',
         'list_own_shares',
         'verify_share_otp',
+        'append_audit_event',
+        'list_own_audit_chain',
       ]),
     );
     expect(sql).toContain("SECURITY DEFINER\nSET search_path = ''");
@@ -129,5 +132,30 @@ describe('schema invariants eval', () => {
       .join('\n');
     expect(statements).not.toMatch(/\bGRANT\b/i);
     expect(rollback).toContain('DROP TABLE IF EXISTS public.share_sessions');
+  });
+
+  it('grants append_audit_event only to service_role and list_own_audit_chain only to authenticated', () => {
+    const sql = read('0017_audit_append_and_verify.sql');
+    expect(sql).toMatch(
+      /REVOKE ALL ON FUNCTION public\.append_audit_event\([^)]*\)\s+FROM PUBLIC, anon, authenticated;/,
+    );
+    expect(sql).toMatch(
+      /GRANT EXECUTE ON FUNCTION public\.append_audit_event\([^)]*\)\s+TO service_role;/,
+    );
+    expect(sql).toMatch(
+      /REVOKE ALL ON FUNCTION public\.list_own_audit_chain\(int\)\s+FROM PUBLIC, anon, service_role;/,
+    );
+    expect(sql).toMatch(
+      /GRANT EXECUTE ON FUNCTION public\.list_own_audit_chain\(int\)\s+TO authenticated;/,
+    );
+    expect(sql).toContain('pg_advisory_xact_lock');
+
+    const rollback = readFileSync('supabase/rollbacks/0017_rollback.sql', 'utf8');
+    const statements = rollback
+      .split('\n')
+      .filter((line) => !line.trim().startsWith('--'))
+      .join('\n');
+    expect(statements).not.toMatch(/\bGRANT\b/i);
+    expect(rollback).toContain('DROP FUNCTION IF EXISTS public.append_audit_event');
   });
 });
