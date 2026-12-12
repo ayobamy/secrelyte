@@ -71,7 +71,7 @@ export function ProductTile({ name, size = 'md' }: { name: string; size?: 'sm' |
   return (
     <span
       aria-hidden
-      className={`grid shrink-0 place-items-center border border-line bg-paper font-mono font-semibold text-ink uppercase ${box}`}
+      className={`grid shrink-0 place-items-center border border-line bg-inset font-mono font-semibold text-ink uppercase ${box}`}
     >
       {name.trim().charAt(0) || '·'}
     </span>
@@ -149,22 +149,28 @@ export function KeyRow({
           {open ? null : (
             <p className="mt-1 sm:hidden">
               <span className="sr-only">Masked</span>
-              <span aria-hidden className="sealed-dots font-mono text-[12px] tracking-[0.16em]">
+              <span
+                aria-hidden
+                className="sealed-dots font-mono text-[12px] tracking-[0.16em] text-sealed-ink"
+              >
                 {ROW_MASK}
               </span>
             </p>
           )}
         </div>
-        <div className="flex shrink-0 items-center gap-3">
+        <div className="flex shrink-0 items-center gap-4">
           {open ? null : (
             <p className="hidden items-center sm:flex">
               <span className="sr-only">Masked</span>
-              <span aria-hidden className="sealed-dots font-mono text-[13px] tracking-[0.16em]">
+              <span
+                aria-hidden
+                className="sealed-dots font-mono text-[13px] tracking-[0.16em] text-sealed-ink"
+              >
                 {ROW_MASK}
               </span>
             </p>
           )}
-          <span className="font-mono text-[11px] text-muted">v{version}</span>
+          <span className="w-8 text-right font-mono text-[11px] text-muted">v{version}</span>
           {open ? null : (
             <button type="button" ref={revealButton} onClick={onReveal} className={SMALL_QUIET}>
               Reveal for 30s
@@ -301,6 +307,14 @@ export function ProductList({ products, selected, onSelect }: ProductListProps) 
   );
 }
 
+function formatEnvLabel(env: string): string {
+  const lower = env.trim().toLowerCase();
+  if (lower === 'production') return 'Production';
+  if (lower === 'staging') return 'Staging';
+  if (lower === 'dev' || lower === 'development') return 'Dev';
+  return env;
+}
+
 /** The selected product, headed as the hero card is: tile, name, environment, encrypted. */
 export function ProductHeader({ name, environment }: { name: string; environment: string }) {
   return (
@@ -308,7 +322,7 @@ export function ProductHeader({ name, environment }: { name: string; environment
       <div className="flex min-w-0 items-center gap-2.5">
         <ProductTile name={name} />
         <h2 className="truncate text-sm font-semibold tracking-tight text-ink">{name}</h2>
-        <span className="pill">{environment}</span>
+        <span className="pill">{formatEnvLabel(environment)}</span>
       </div>
       <p className="flex shrink-0 items-center gap-2 font-mono text-[11px] text-sealed-ink">
         <span aria-hidden className="sealed-dot" />

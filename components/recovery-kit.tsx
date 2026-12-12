@@ -52,6 +52,59 @@ type RecoveryKitScreenProps = {
   onSubmit: (e: FormEvent) => void;
 };
 
+function RecoveryKitAside({ asks }: { asks: number[] }) {
+  const challenged = new Set(asks);
+  return (
+    <div className="space-y-6">
+      <div className="space-y-3">
+        <p className="font-mono text-[11px] font-medium tracking-[0.14em] text-signal-ink uppercase">
+          Step 2 of 2
+        </p>
+        <h2 className="font-display text-[1.75rem] leading-[1.12] font-semibold tracking-[-0.03em] text-ink">
+          Verify offline backup
+        </h2>
+        <p className="max-w-[26rem] text-sm leading-6 text-muted">
+          Your 24 recovery words were generated in this tab and stay masked on screen during
+          verification. Read them from the PDF you saved.
+        </p>
+      </div>
+      <div className="rounded-[12px] border border-line bg-l-raised p-4">
+        <div className="flex items-center justify-between border-b border-line pb-3">
+          <span className="font-mono text-[11px] text-ink">Recovery phrase</span>
+          <span className="font-mono text-[11px] text-signal-ink">Checking {wordList(asks)}</span>
+        </div>
+        <div className="mt-3 grid grid-cols-3 gap-2">
+          {Array.from({ length: 24 }, (_, idx) => {
+            const active = challenged.has(idx);
+            return (
+              <div
+                key={idx}
+                className={`flex items-center justify-between rounded-lg border px-2.5 py-2 font-mono text-[11px] ${
+                  active
+                    ? 'border-signal bg-l-raised-2 text-signal-ink'
+                    : 'border-line bg-inset text-muted'
+                }`}
+              >
+                <span className="tabular-nums opacity-75">{String(idx + 1).padStart(2, '0')}</span>
+                <span aria-hidden className="tracking-[0.08em]">
+                  ••••••
+                </span>
+              </div>
+            );
+          })}
+        </div>
+        <div className="mt-3 flex items-center justify-between border-t border-line pt-3 font-mono text-[11px] text-muted">
+          <span>Words masked · Read saved PDF</span>
+          <span>256-bit BIP-39 seed</span>
+        </div>
+      </div>
+      <p className="font-mono text-[11px] text-muted">
+        Client-side verification only. Neither the PDF nor your words are sent to Secrelyte.
+      </p>
+    </div>
+  );
+}
+
 /** After signup: download, store, then type three words back. The vault opens after. */
 export function RecoveryKitScreen({
   ids,
@@ -74,8 +127,9 @@ export function RecoveryKitScreen({
     <AuthShell
       // No links off the page: until the PDF is saved, the kit exists only in this tab.
       header={<SiteHeader variant="app" bare />}
+      aside={<RecoveryKitAside asks={asks} />}
       footer={false}
-      eyebrow="Before the vault opens"
+      eyebrow="Step 2 of 2 / Verify offline backup"
       title="Recovery kit"
       width="wide"
       lead="Secrelyte cannot reset your password or read your data. If you lose the password and this kit, the vault is gone for good."

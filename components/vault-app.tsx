@@ -693,8 +693,13 @@ function UnlockedVault({
       />
     );
 
+  const inspectedSecret = selectedProduct
+    ? (visibleSecrets.find((s) => s.id === revealedId) ?? visibleSecrets[0] ?? null)
+    : null;
+  const inspectedOpen = Boolean(inspectedSecret && revealedId === inspectedSecret.id);
+
   return (
-    <div className="app-field flex min-h-full flex-col">
+    <div className="app-field flex min-h-full flex-1 flex-col">
       <SiteHeader
         variant="app"
         current="vault"
@@ -708,25 +713,25 @@ function UnlockedVault({
       />
       <main
         id="content"
-        className="mx-auto w-full max-w-6xl flex-1 px-4 pt-10 pb-14 sm:px-6 sm:pt-12"
+        className="mx-auto w-full max-w-[1360px] flex-1 px-4 pt-8 pb-14 sm:px-6 sm:pt-10"
       >
         <div className="settle flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
           <div>
             <Eyebrow>This device</Eyebrow>
-            <h1 className="mt-4 text-[2.5rem] leading-none font-semibold tracking-[-0.045em] text-ink sm:text-5xl">
+            <h1 className="mt-3 font-display text-[2.25rem] leading-none font-semibold tracking-[-0.04em] text-ink sm:text-[2.75rem]">
               Vault
             </h1>
           </div>
-          <p className="flex items-center gap-2 font-mono text-[11px] text-muted">
-            <StateDot tone="attention" />
-            Unlocked on this device
+          <p className="flex items-center gap-2 font-mono text-[11px] text-sealed-ink">
+            <StateDot tone="sealed" />
+            Unlocked in RAM · {IDLE_MINUTES} min idle lock
           </p>
         </div>
 
-        <Card className="settle settle-delay-1 mt-7">
+        <Card className="settle settle-delay-1 mt-6 bg-l-raised">
           <div className="workspace" data-empty={empty}>
             {empty ? null : (
-              <div className="ws-list border-b border-line bg-base lg:border-r lg:border-b-0">
+              <div className="ws-list border-b border-line bg-inset lg:border-r lg:border-b-0">
                 <div className="flex items-center justify-between gap-3 px-5 pt-5 pb-3">
                   <h2 className="text-xs font-medium tracking-[0.16em] text-muted uppercase">
                     Products
@@ -751,12 +756,12 @@ function UnlockedVault({
             )}
 
             {empty || productForm === null ? null : (
-              <div className="ws-add border-t border-line bg-base px-5 pt-4 pb-5 lg:border-r">
+              <div className="ws-add border-t border-line bg-inset px-5 pt-4 pb-5 lg:border-r">
                 {productForm}
               </div>
             )}
 
-            <div className="ws-pane flex min-w-0 flex-col">
+            <div className="ws-pane flex min-w-0 flex-col bg-l-raised">
               {loadState === 'failed' ? (
                 <div className="p-5 sm:p-6">
                   <InlineAlert>Could not load your vault. Reload to try again.</InlineAlert>
@@ -775,55 +780,130 @@ function UnlockedVault({
               {loadState === 'loading' ? <RowsSkeleton rows={3} label="Loading keys." /> : null}
               {empty ? <EmptyProducts>{productForm}</EmptyProducts> : null}
               {selectedProduct ? (
-                <>
-                  <ProductHeader
-                    name={selectedProduct.name}
-                    environment={selectedProduct.environment}
-                  />
-                  {errorAt === 'workspace' && error ? (
-                    <div className="border-b border-line px-5 py-4 sm:px-6">
-                      {errorFor('workspace')}
+                <div className="flex flex-1 flex-col xl:grid xl:grid-cols-[minmax(0,1fr)_272px]">
+                  <div className="flex min-w-0 flex-1 flex-col">
+                    <ProductHeader
+                      name={selectedProduct.name}
+                      environment={selectedProduct.environment}
+                    />
+                    {errorAt === 'workspace' && error ? (
+                      <div className="border-b border-line px-5 py-4 sm:px-6">
+                        {errorFor('workspace')}
+                      </div>
+                    ) : null}
+                    {visibleSecrets.length > 0 ? (
+                      <>
+                        <div
+                          aria-hidden
+                          className="hidden grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-b border-line bg-inset px-5 py-2 font-mono text-[10px] tracking-[0.14em] text-muted uppercase sm:grid sm:px-6"
+                        >
+                          <span>Key name</span>
+                          <div className="flex items-center gap-4">
+                            <span>Sealed value</span>
+                            <span className="w-8 text-right">Ver</span>
+                            <span className="w-[7.25rem] text-right">Action</span>
+                          </div>
+                        </div>
+                        <ul aria-label={`Keys in ${selectedProduct.name}`}>
+                          {visibleSecrets.map((s) => (
+                            <KeyRow
+                              key={s.id}
+                              name={s.key_name}
+                              version={s.version}
+                              revealed={revealedId === s.id ? revealed : null}
+                              remaining={remaining}
+                              onReveal={() => {
+                                hideReveal();
+                                setRevealedId(s.id);
+                                act('workspace', () => reveal(s));
+                              }}
+                              onCopy={() => act('workspace', copyRevealed)}
+                              onHide={hideReveal}
+                            />
+                          ))}
+                        </ul>
+                      </>
+                    ) : (
+                      <NoKeys product={selectedProduct.name} />
+                    )}
+                    <div className="flex-1" />
+                    <ClipboardNotice clip={clip} onClear={clearClipboard} variant="band" />
+                    <SecretForm
+                      ids={ids}
+                      name={secretName}
+                      value={secretValue}
+                      onName={setSecretName}
+                      onValue={setSecretValue}
+                      onSubmit={(e) => act('secret', () => addSecret(e), e)}
+                      busy={busySlots.has('secret')}
+                      error={errorFor('secret')}
+                      errorId={errorId('secret')}
+                      onEdit={() => dismiss('secret')}
+                    />
+                  </div>
+                  <aside
+                    aria-label="Key metadata inspector"
+                    className="hidden border-l border-line bg-inset p-5 xl:flex xl:flex-col xl:justify-between"
+                  >
+                    <div className="space-y-4">
+                      <div className="flex items-center justify-between gap-2 border-b border-line pb-3">
+                        <span className="font-mono text-[10.5px] font-medium tracking-[0.14em] text-muted uppercase">
+                          Inspector
+                        </span>
+                        <span
+                          className={`flex items-center gap-1.5 font-mono text-[11px] ${
+                            inspectedOpen ? 'text-exposed-ink' : 'text-sealed-ink'
+                          }`}
+                        >
+                          <StateDot tone={inspectedOpen ? 'error' : 'sealed'} />
+                          {inspectedOpen ? 'Revealed' : 'Sealed'}
+                        </span>
+                      </div>
+                      {inspectedSecret ? (
+                        <div className="space-y-4">
+                          <p
+                            className="truncate font-mono text-[12.5px] font-medium text-ink"
+                            translate="no"
+                          >
+                            {inspectedSecret.key_name}
+                          </p>
+                          <dl className="space-y-2.5 text-xs">
+                            <div className="flex items-baseline justify-between gap-2">
+                              <dt className="text-muted">Cipher</dt>
+                              <dd className="font-mono text-[11px] text-ink">XChaCha20-Poly1305</dd>
+                            </div>
+                            <div className="flex items-baseline justify-between gap-2">
+                              <dt className="text-muted">Bound AAD</dt>
+                              <dd className="font-mono text-[11px] text-ink">
+                                product, id, v{inspectedSecret.version}
+                              </dd>
+                            </div>
+                            <div className="flex items-baseline justify-between gap-2">
+                              <dt className="text-muted">DEK state</dt>
+                              <dd className="font-mono text-[11px] text-sealed-ink">
+                                Wrapped locally
+                              </dd>
+                            </div>
+                            <div className="flex items-baseline justify-between gap-2">
+                              <dt className="text-muted">Version</dt>
+                              <dd className="font-mono text-[11px] text-ink">
+                                v{inspectedSecret.version}
+                              </dd>
+                            </div>
+                          </dl>
+                        </div>
+                      ) : (
+                        <p className="text-xs leading-5 text-muted">
+                          Add a key below to inspect its client-side cipher metadata and AAD
+                          binding.
+                        </p>
+                      )}
                     </div>
-                  ) : null}
-                  {visibleSecrets.length > 0 ? (
-                    <ul aria-label={`Keys in ${selectedProduct.name}`}>
-                      {visibleSecrets.map((s) => (
-                        <KeyRow
-                          key={s.id}
-                          name={s.key_name}
-                          version={s.version}
-                          revealed={revealedId === s.id ? revealed : null}
-                          remaining={remaining}
-                          onReveal={() => {
-                            hideReveal();
-                            setRevealedId(s.id);
-                            act('workspace', () => reveal(s));
-                          }}
-                          onCopy={() => act('workspace', copyRevealed)}
-                          onHide={hideReveal}
-                        />
-                      ))}
-                    </ul>
-                  ) : (
-                    <NoKeys product={selectedProduct.name} />
-                  )}
-                </>
-              ) : null}
-              <div className="flex-1" />
-              <ClipboardNotice clip={clip} onClear={clearClipboard} variant="band" />
-              {selectedProduct ? (
-                <SecretForm
-                  ids={ids}
-                  name={secretName}
-                  value={secretValue}
-                  onName={setSecretName}
-                  onValue={setSecretValue}
-                  onSubmit={(e) => act('secret', () => addSecret(e), e)}
-                  busy={busySlots.has('secret')}
-                  error={errorFor('secret')}
-                  errorId={errorId('secret')}
-                  onEdit={() => dismiss('secret')}
-                />
+                    <p className="border-t border-line pt-3 font-mono text-[11px] leading-5 text-muted">
+                      Ciphertext stays encrypted at rest. Plaintext never crosses the network.
+                    </p>
+                  </aside>
+                </div>
               ) : null}
             </div>
           </div>

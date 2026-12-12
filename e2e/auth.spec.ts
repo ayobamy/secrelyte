@@ -117,3 +117,40 @@ test('scrolling is smooth on the landing page only', async ({ page }) => {
     expect(await scrollBehavior()).toBe('auto');
   }
 });
+
+test('dark app v4.2 routes fit 320px to 1440px without overflow or inline styles', async ({
+  page,
+}) => {
+  const thirdParty: string[] = [];
+  page.on('request', (req) => {
+    const url = req.url();
+    if (!url.startsWith('http://127.0.0.1') && !url.startsWith('http://localhost')) {
+      thirdParty.push(url);
+    }
+  });
+
+  for (const path of ['/signup', '/login', '/vault', '/s/preview']) {
+    await page.goto(path);
+    await expect(page.locator('.app-dark')).toBeVisible();
+    const styled = await page.locator('[style]').evaluateAll((els) =>
+      els
+        .filter((el) => {
+          const root = el.getRootNode();
+          const inAnnouncer =
+            root instanceof ShadowRoot && root.host.tagName === 'NEXT-ROUTE-ANNOUNCER';
+          return el.tagName !== 'NEXT-ROUTE-ANNOUNCER' && !inAnnouncer;
+        })
+        .map((el) => `${el.tagName.toLowerCase()} ${el.getAttribute('style')}`),
+    );
+    expect(styled, `${path} inline styles`).toEqual([]);
+    for (const width of [320, 390, 768, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(overflow, `${path} at ${width}px`).toBe(0);
+    }
+  }
+
+  expect(thirdParty).toEqual([]);
+});

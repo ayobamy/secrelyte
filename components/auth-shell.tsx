@@ -5,6 +5,8 @@ import { Beacon, EASE, Eyebrow, StateDot } from '@/components/ui';
 type AuthShellProps = {
   /** The page's SiteHeader, chosen by the route: auth, app or marketing. */
   header: ReactNode;
+  /** Optional left-hand desktop panel for split auth/recovery flows matching Figma v4.2. */
+  aside?: ReactNode;
   eyebrow: ReactNode;
   title: string;
   lead?: ReactNode;
@@ -19,12 +21,13 @@ type AuthShellProps = {
 };
 
 /**
- * The sign-in column: the mark drawn large, an eyebrow, one heading, a short lead, then a card.
- * Every screen a person passes through on the way into the vault uses it, so signup, unlock,
- * the recovery kit, the locked vault and not-found read as one product.
+ * Shared dark v4.2 layout shell across signup, login, recovery kit, locked vault, share preview,
+ * and 404. Renders a two-column split screen on desktop when `aside` is provided, and a centered
+ * focus column for standalone state screens.
  */
 export function AuthShell({
   header,
+  aside,
   eyebrow,
   title,
   lead,
@@ -35,38 +38,69 @@ export function AuthShell({
   children,
 }: AuthShellProps) {
   return (
-    <div className="app-field flex min-h-full flex-col">
+    <div className="app-field flex min-h-full flex-1 flex-col">
       {header}
-      <main
-        id="content"
-        aria-busy={busy || undefined}
-        className="flex flex-1 flex-col px-4 pt-10 pb-16 sm:px-6 sm:pt-14"
-      >
-        <div className={`mx-auto w-full ${width === 'wide' ? 'max-w-[30rem]' : 'max-w-[27rem]'}`}>
-          {notice}
-          <div className="settle text-center">
-            <Beacon />
-            <div className="mt-5">
-              <Eyebrow center>{eyebrow}</Eyebrow>
+      {aside ? (
+        <main
+          id="content"
+          aria-busy={busy || undefined}
+          className="grid flex-1 grid-cols-1 lg:grid-cols-2"
+        >
+          <aside className="order-2 flex flex-col justify-between gap-8 border-t border-line bg-inset px-4 py-10 sm:px-8 lg:order-none lg:border-t-0 lg:border-r lg:px-10 lg:py-12 xl:px-16 xl:py-16">
+            {aside}
+          </aside>
+          <div className="order-1 flex flex-col justify-center px-4 py-10 sm:px-8 lg:order-none lg:px-12 xl:px-16">
+            <div
+              className={`mx-auto w-full ${width === 'wide' ? 'max-w-[34rem]' : 'max-w-[27rem]'}`}
+            >
+              {notice}
+              <div className="settle">
+                <Eyebrow>{eyebrow}</Eyebrow>
+                <h1 className="mt-3 font-display text-[2rem] leading-[1.1] font-semibold tracking-[-0.03em] text-balance text-ink sm:text-[2.25rem]">
+                  {title}
+                </h1>
+                {lead ? (
+                  <p className="mt-3 text-[14.5px] leading-6 text-pretty text-muted sm:text-[15px]">
+                    {lead}
+                  </p>
+                ) : null}
+              </div>
+              <div className="settle settle-delay-1 mt-6">{children}</div>
             </div>
-            <h1 className="mt-4 text-[2.25rem] leading-[1.05] font-semibold tracking-[-0.04em] text-balance text-ink sm:text-[2.6rem]">
-              {title}
-            </h1>
-            {lead ? (
-              <p className="mx-auto mt-4 max-w-[25rem] text-[15px] leading-6 text-pretty text-muted sm:text-[16px] sm:leading-7">
-                {lead}
-              </p>
-            ) : null}
           </div>
-          <div className="settle settle-delay-1 mt-8">{children}</div>
-        </div>
-      </main>
+        </main>
+      ) : (
+        <main
+          id="content"
+          aria-busy={busy || undefined}
+          className="flex flex-1 flex-col justify-center px-4 pt-10 pb-16 sm:px-6 sm:pt-14"
+        >
+          <div className={`mx-auto w-full ${width === 'wide' ? 'max-w-[32rem]' : 'max-w-[27rem]'}`}>
+            {notice}
+            <div className="settle text-center">
+              <Beacon />
+              <div className="mt-5">
+                <Eyebrow center>{eyebrow}</Eyebrow>
+              </div>
+              <h1 className="mt-4 font-display text-[2.25rem] leading-[1.08] font-semibold tracking-[-0.035em] text-balance text-ink sm:text-[2.5rem]">
+                {title}
+              </h1>
+              {lead ? (
+                <p className="mx-auto mt-3.5 max-w-[26rem] text-[14.5px] leading-6 text-pretty text-muted sm:text-[15.5px] sm:leading-6">
+                  {lead}
+                </p>
+              ) : null}
+            </div>
+            <div className="settle settle-delay-1 mt-7">{children}</div>
+          </div>
+        </main>
+      )}
       {footer ? <AppFooter /> : null}
     </div>
   );
 }
 
-/** The hero card's frame: a translucent bezel around a paper card. */
+/** Dark card surface (`#111317`) with hairline border. */
 export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
   return (
     <div className={`bezel ${className}`}>
@@ -95,8 +129,8 @@ export function CardLinkBand({ children }: { children: ReactNode }) {
 }
 
 /**
- * The hero card's footer: mono, one line of fact, no closing period. The dot is sealed green
- * only when the line states something sealed; a closed or pending state takes the neutral dot.
+ * The card's monospace status footer. Green dot for client-side sealed operations, muted dot
+ * for neutral state lines.
  */
 export function CardFactBand({
   children,
@@ -108,36 +142,37 @@ export function CardFactBand({
   tone?: 'sealed' | 'neutral';
 }) {
   return (
-    <div className="card-band flex items-center justify-between gap-3 px-5 py-2.5 font-mono text-[11px] leading-5 text-muted sm:px-7">
+    <div className="card-band flex flex-wrap items-center justify-between gap-x-2 gap-y-1 px-4 py-2.5 font-jmono text-[11px] leading-5 text-faint sm:px-7 sm:text-[12px]">
       <p className="flex min-w-0 items-center gap-2">
         <StateDot tone={tone === 'sealed' ? 'sealed' : undefined} />
         <span>{children}</span>
       </p>
-      {aside ? <p className="hidden shrink-0 text-right sm:block">{aside}</p> : null}
+      {aside ? <p className="shrink-0 text-right">{aside}</p> : null}
     </div>
   );
 }
 
 const FOOTER_LINKS = [
   { href: '/#how', label: 'How it works' },
-  { href: '/#guarantee', label: 'Security' },
-  { href: '/#limits', label: 'Limits' },
+  { href: '/security', label: 'Security' },
+  { href: '/pricing', label: 'Pricing' },
+  { href: '/legal', label: 'Legal' },
 ] as const;
 
-/** One quiet line under every app screen: the brand line and the way back to the story. */
+/** Quiet dark footer strip on standalone/app screens (omitted during Recovery Kit generation). */
 export function AppFooter() {
   return (
-    <footer className="px-4 pb-6 sm:px-6">
-      <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 border-t border-line/80 pt-5 text-[13px] text-muted sm:flex-row">
-        <p>Your secrets, in the light.</p>
+    <footer className="border-t border-line bg-base px-4 py-5 sm:px-6">
+      <div className="mx-auto flex max-w-[1360px] flex-col items-center justify-between gap-3 text-[13px] text-faint sm:flex-row">
+        <p>Your secrets, in the light. Our server, in the dark.</p>
         <nav aria-label="Footer">
-          <ul className="flex items-center gap-1">
+          <ul className="flex flex-wrap items-center gap-1">
             {FOOTER_LINKS.map((link) => (
               <li key={link.href}>
                 <Link
                   prefetch
                   href={link.href}
-                  className={`rounded-full px-2.5 py-1.5 text-muted transition-colors ${EASE} hover:text-ink`}
+                  className={`rounded-md px-2.5 py-1.5 text-muted no-underline transition-colors ${EASE} hover:text-ink`}
                 >
                   {link.label}
                 </Link>

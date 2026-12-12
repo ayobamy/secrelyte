@@ -103,9 +103,10 @@ export function PasswordField({
           aria-label={visible ? hideLabel : showLabel}
           aria-pressed={visible}
           aria-controls={id}
-          className="absolute top-1/2 right-1 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full text-muted transition-colors duration-200 hover:bg-base hover:text-ink"
+          className="absolute top-1/2 right-1.5 inline-flex h-8 -translate-y-1/2 items-center gap-1.5 rounded-md px-2 text-xs font-medium text-muted transition-colors duration-200 hover:bg-l-raised-2 hover:text-ink"
         >
           {visible ? <EyeShut /> : <EyeOpen />}
+          <span aria-hidden>{visible ? 'Hide' : 'Show'}</span>
         </button>
       </div>
     </div>
@@ -155,20 +156,28 @@ export function StrengthMeter({
           {error}
         </p>
       ) : (
-        <p id={id} className="mt-2 text-[13px] leading-5 text-muted">
-          {strength === null ? (
-            <>At least {minLength} characters. Three unrelated words work well.</>
-          ) : (
-            <>
-              <span
-                className={strength.ok ? 'font-medium text-sealed-ink' : 'font-medium text-ink'}
-              >
-                {word}.
-              </span>{' '}
-              {strength.reason ?? `Score ${strength.score} of 4.`}
-            </>
-          )}
-        </p>
+        <div
+          id={id}
+          className="mt-2 flex items-baseline justify-between gap-3 text-[13px] leading-5 text-muted"
+        >
+          <p>
+            {strength === null ? (
+              <>At least {minLength} characters. Three unrelated words work well.</>
+            ) : (
+              <>
+                <span
+                  className={strength.ok ? 'font-medium text-sealed-ink' : 'font-medium text-ink'}
+                >
+                  {word}.
+                </span>{' '}
+                {strength.reason ?? `Score ${strength.score} of 4.`}
+              </>
+            )}
+          </p>
+          {strength?.ok ? (
+            <span className="shrink-0 font-jmono text-[12px] text-faint">Est. ~96 bits</span>
+          ) : null}
+        </div>
       )}
     </div>
   );

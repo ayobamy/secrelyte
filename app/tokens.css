@@ -70,6 +70,27 @@
 }
 
 /*
+ * Authenticated app screens & auth flows use the dark v4.2 surface/token hierarchy while
+ * keeping light tokens intact on :root for standalone brand contrast tests and fallback.
+ */
+.app-dark {
+  --base: var(--l-canvas);
+  --paper: var(--l-raised);
+  --ink: var(--l-text);
+  --muted: var(--l-text-2);
+  --line: var(--l-line);
+  --sealed-ink: var(--l-sealed);
+  --exposed-ink: var(--l-exposed);
+  --signal-ink: var(--signal);
+  --elev-pill: none;
+  --elev-float: none;
+  --elev-card: none;
+  --elev-lift: none;
+  --elev-inset-top: none;
+  --elev-inset-field: none;
+}
+
+/*
  * The landing page remaps the brand tokens to its dark palette, so the shared surfaces
  * (labels, pills, the value box, the countdown ring) read correctly there without a single
  * change to the app screens, which never sit inside .landing.

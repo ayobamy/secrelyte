@@ -486,12 +486,14 @@ test('/legal renders Zero-Knowledge Clause, Terms, EU DPA, and Privacy cleanly',
   expect(thirdParty).toEqual([]);
 });
 
-test('the landing is dark and the app screens stay light', async ({ page }) => {
+test('the landing and app screens both use the dark canvas', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('.landing')).toHaveCSS('background-color', 'rgb(8, 9, 11)');
-  await page.goto('/login');
-  await expect(page.locator('.landing')).toHaveCount(0);
-  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(252, 252, 253)');
+  for (const path of ['/login', '/signup', '/vault', '/s/preview']) {
+    await page.goto(path);
+    await expect(page.locator('.landing')).toHaveCount(0);
+    await expect(page.locator('.app-dark')).toHaveCSS('background-color', 'rgb(8, 9, 11)');
+  }
 });
 
 test('vault route renders without third-party requests', async ({ page }) => {

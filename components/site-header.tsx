@@ -32,8 +32,8 @@ const ease = 'duration-200 ease-[cubic-bezier(0.32,0.72,0,1)]';
 
 function navClass(active: boolean) {
   return active
-    ? 'rounded-full bg-base px-3 py-1.5 font-medium text-ink'
-    : `rounded-full px-3 py-1.5 text-muted transition-colors ${ease} hover:text-ink`;
+    ? 'rounded-[8px] border border-line-strong bg-l-raised-2 px-3 py-1.5 font-medium text-ink no-underline'
+    : `rounded-[8px] px-3 py-1.5 text-muted no-underline transition-colors ${ease} hover:text-ink`;
 }
 
 function MarketingNav() {
@@ -94,11 +94,14 @@ function AppNav({ current }: { current?: SiteHeaderProps['current'] }) {
 
 function AuthNav({ link }: { link: NonNullable<SiteHeaderProps['authLink']> }) {
   return (
-    <nav aria-label="Primary" className="flex items-center text-sm">
+    <nav aria-label="Primary" className="flex items-center gap-3 text-[13px]">
+      <span className="hidden text-muted sm:inline">
+        {link.href === '/login' ? 'Have a vault?' : 'New here?'}
+      </span>
       <Link
         prefetch
         href={link.href}
-        className={`rounded-full px-3.5 py-1.5 font-medium text-ink no-underline ring-1 ring-line transition-colors ${ease} hover:bg-base`}
+        className={`rounded-[8px] border border-line-strong bg-l-raised-2 px-3.5 py-1.5 font-medium text-ink no-underline transition-colors ${ease} hover:bg-l-raised`}
       >
         {link.label}
       </Link>
@@ -218,29 +221,29 @@ export function SiteHeader({
     return <LandingHeader current={current} />;
   }
   return (
-    <header className={`${sticky ? 'sticky top-0' : 'relative'} z-20 px-3 pt-3 sm:px-6 sm:pt-4`}>
+    <header
+      className={`${sticky ? 'sticky top-0' : 'relative'} z-20 border-b border-line bg-base font-inter`}
+    >
       <a
         href="#content"
-        className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-6 focus:z-30 focus:bg-paper focus:px-3 focus:py-2 focus:text-sm"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-6 focus:z-30 focus:rounded-md focus:bg-l-raised-2 focus:px-3 focus:py-2 focus:text-sm focus:text-ink"
       >
         Skip to content
       </a>
-      <div
-        className={`mx-auto flex max-w-6xl items-center justify-between gap-2 rounded-full border border-line/70 py-2 pr-2 pl-3 shadow-pill sm:pl-4 ${solid ? 'bg-paper' : 'bg-paper/80 backdrop-blur-md'}`}
-      >
+      <div className="mx-auto flex h-14 max-w-[1360px] items-center justify-between gap-3 px-4 sm:h-16 sm:px-6">
         {bare ? (
-          <span className="flex shrink-0 items-center gap-2 py-1 pr-2 pl-1 text-ink">{brand}</span>
+          <span className="flex shrink-0 items-center gap-2 text-ink">{brand}</span>
         ) : (
           <Link
             prefetch
             href="/"
-            className="flex shrink-0 items-center gap-2 rounded-full py-1 pr-2 pl-1 text-ink no-underline"
+            className="flex shrink-0 items-center gap-2 text-ink no-underline"
           >
             {brand}
           </Link>
         )}
         {bare ? null : (
-          <div className="flex items-center gap-1.5 sm:gap-2">
+          <div className="flex items-center gap-2 sm:gap-3">
             <HeaderNav variant={variant} current={current} authLink={authLink} />
             {action ? (
               <>

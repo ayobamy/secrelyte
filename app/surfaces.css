@@ -119,3 +119,67 @@
   background: color-mix(in srgb, var(--signal) 5%, var(--paper));
   box-shadow: inset 2px 0 0 var(--signal);
 }
+
+/* ---------- Dark App v4.2 Surface Overrides ---------- */
+
+.app-dark .panel,
+.app-dark .chip-card {
+  border-radius: 12px;
+  border-color: var(--l-line);
+  background: var(--l-raised);
+  box-shadow: none;
+}
+
+.app-dark .bezel {
+  border-color: var(--l-line-strong);
+  border-radius: 14px;
+  padding: 0;
+  background: var(--l-raised);
+  box-shadow: none;
+}
+
+.app-dark .bezel-inner {
+  border: 0;
+  border-radius: 13px;
+  background: var(--l-raised);
+  box-shadow: none;
+}
+
+.app-dark .pill {
+  border-color: var(--l-line);
+  background: var(--l-raised-2);
+  color: var(--l-text-2);
+}
+
+.app-dark .tag-live {
+  background: var(--l-text);
+  color: var(--l-canvas);
+}
+
+.app-dark .tag-live::before {
+  background: var(--l-canvas);
+  opacity: 0.6;
+}
+
+.app-dark .tag-next {
+  border: 1px dashed var(--l-line-strong);
+  background: transparent;
+  color: var(--l-text-2);
+}
+
+.app-dark .value-box {
+  border-color: var(--l-line);
+  border-radius: 10px;
+  background: var(--l-inset);
+}
+
+.app-dark .value-box[data-state='revealed'] {
+  border-color: var(--l-exposed-border);
+  background: var(--l-exposed-well);
+  box-shadow: none;
+}
+
+.app-dark .key-row[data-active='true'] {
+  background: var(--l-exposed-well);
+  box-shadow: inset 2px 0 0 var(--l-exposed);
+}

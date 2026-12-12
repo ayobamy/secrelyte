@@ -19,8 +19,8 @@ export function LockedVault({ notice }: { notice?: ReactNode }) {
       lead="Locked. Keys live in memory on this device only. Unlock to unwrap them; nothing is written to browser storage."
       notice={notice}
     >
-      <Card>
-        <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-3 sm:px-7">
+      <Card className="bg-l-raised">
+        <div className="flex items-center justify-between gap-3 border-b border-line bg-inset px-5 py-3 sm:px-7">
           <p className="text-xs font-medium tracking-[0.16em] text-muted uppercase">Sealed</p>
           <p className="flex items-center gap-2 font-mono text-[11px] text-sealed-ink">
             <span aria-hidden className="sealed-dot" />
@@ -28,9 +28,9 @@ export function LockedVault({ notice }: { notice?: ReactNode }) {
           </p>
         </div>
         <CardBody className="space-y-5">
-          <div className="value-box px-4 py-3.5">
+          <div className="value-box border border-line bg-inset px-4 py-3.5">
             <p className="text-xs text-muted">This device · locked</p>
-            <p className="mt-2 font-mono text-[15px] tracking-[0.16em]">
+            <p className="mt-2 font-mono text-[15px] tracking-[0.16em] text-sealed-ink">
               <span className="sr-only">Masked</span>
               <span aria-hidden className="sealed-dots">
                 {MASK}

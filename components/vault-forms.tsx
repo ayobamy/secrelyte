@@ -171,7 +171,7 @@ function SecretValueField({
           aria-label={visible ? 'Hide value' : 'Show value'}
           aria-pressed={visible}
           aria-controls={id}
-          className="absolute top-1/2 right-0.5 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full text-muted transition-colors duration-200 hover:bg-base hover:text-ink"
+          className="absolute top-1/2 right-0.5 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full text-muted transition-colors duration-200 hover:bg-l-raised-2 hover:text-ink"
         >
           {visible ? <EyeShut /> : <EyeOpen />}
         </button>
@@ -311,8 +311,8 @@ export function PasswordPanel({
   const confirmMessageId = `${ids}-pw-confirm-message`;
   const handlerId = error ? errorId : null;
   return (
-    <details className="disclosure chip-card mt-6">
-      <summary className="flex items-center justify-between gap-4 rounded-[1.25rem] px-5 py-4 sm:px-6">
+    <details className="disclosure chip-card mt-6 bg-l-raised">
+      <summary className="flex items-center justify-between gap-4 rounded-[12px] px-5 py-4 sm:px-6">
         <span>
           <span className="block text-sm font-semibold text-ink">Change password</span>
           <span className="mt-0.5 block text-sm leading-6 text-muted">

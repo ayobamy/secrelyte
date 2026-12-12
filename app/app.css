@@ -19,47 +19,56 @@ html:has(header.sticky) {
   scroll-padding-top: 5.5rem;
 }
 
+html:has(.app-dark),
+body:has(.app-dark) {
+  min-height: 100%;
+  background: var(--l-canvas);
+  color: var(--l-text);
+  color-scheme: dark;
+}
+
+html:has(.app-dark) .grain {
+  display: none;
+}
+
+.app-dark ::selection {
+  background: color-mix(in srgb, var(--signal) 32%, transparent);
+  color: var(--l-text);
+}
+
+.app-dark :focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+}
+
 /* ---------- The field behind the sign-in column ---------- */
 
-/* One light source above the column and a faint grid that fades out before the edges. */
+/* Subtle restrained amber ambient aura above the dark canvas; no harsh grid in v4.2. */
 .app-field {
   position: relative;
   isolation: isolate;
 }
 
-.app-field::before,
-.app-field::after {
+.app-field::before {
   content: '';
   pointer-events: none;
   position: absolute;
   inset: 0 0 auto;
   z-index: -1;
+  height: 36rem;
+  background: radial-gradient(
+    45% 55% at 50% -10%,
+    color-mix(in srgb, var(--signal) 10%, transparent),
+    transparent 74%
+  );
 }
 
-.app-field::before {
-  height: 46rem;
-  background:
-    radial-gradient(
-      42% 58% at 50% -6%,
-      color-mix(in srgb, var(--signal) 17%, transparent),
-      transparent 72%
-    ),
-    radial-gradient(
-      30% 30% at 50% 4%,
-      color-mix(in srgb, var(--signal) 9%, transparent),
-      transparent 70%
-    );
+.app-dark .app-field::after {
+  display: none;
 }
 
-.app-field::after {
-  height: 40rem;
-  opacity: 0.5;
-  background-image:
-    linear-gradient(var(--line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--line) 1px, transparent 1px);
-  background-size: 56px 56px;
-  background-position: center top;
-  mask-image: radial-gradient(38% 52% at 50% 10%, black, transparent 80%);
+.app-dark .app-field:has(aside)::before {
+  display: none;
 }
 
 /* ---------- The mark, drawn large: a beam falls on the node and splits into three keys ---------- */
@@ -543,6 +552,119 @@ button[aria-busy='true']:disabled {
   overflow: hidden;
   border-radius: 999px;
   background: var(--line);
+}
+
+.app-dark .field {
+  border-color: var(--l-line-strong);
+  border-radius: 10px;
+  background: var(--l-inset);
+  color: var(--l-text);
+  box-shadow: none;
+}
+
+.app-dark .field::placeholder {
+  color: var(--l-text-3);
+}
+
+.app-dark .field-has-toggle {
+  padding-right: 4.75rem;
+}
+
+.app-dark .field:hover {
+  border-color: color-mix(in srgb, var(--l-text) 28%, transparent);
+}
+
+.app-dark .field:focus-visible {
+  outline: none;
+  border-color: var(--signal);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--signal) 35%, transparent);
+}
+
+.app-dark .field[aria-invalid='true'] {
+  border-color: var(--l-exposed);
+}
+
+.app-dark .field[aria-invalid='true']:focus-visible {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--l-exposed) 32%, transparent);
+}
+
+.app-dark .check {
+  accent-color: var(--signal);
+}
+
+.app-dark .card-band {
+  border-top: 1px solid var(--l-line);
+  background: var(--l-inset);
+}
+
+.app-dark .notice {
+  border: 1px solid var(--l-line);
+  border-radius: 10px;
+  background: var(--l-inset);
+}
+
+.app-dark .notice[data-tone='error'] {
+  border-color: var(--l-exposed-border);
+  background: var(--l-exposed-well);
+}
+
+.app-dark .notice[data-tone='sealed'] {
+  border-color: color-mix(in srgb, var(--l-sealed) 38%, transparent);
+  background: color-mix(in srgb, var(--l-sealed) 8%, var(--l-inset));
+}
+
+.app-dark .notice[data-tone='attention'] {
+  border-color: var(--l-signal-line);
+  background: color-mix(in srgb, var(--signal) 9%, var(--l-inset));
+}
+
+.app-dark .step-badge {
+  border-color: var(--l-line-strong);
+  background: var(--l-inset);
+  color: var(--l-text-2);
+}
+
+.app-dark .step[data-state='current'] .step-badge {
+  border-color: var(--signal);
+  background: var(--signal);
+  color: var(--l-canvas);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--signal) 24%, transparent);
+}
+
+.app-dark .step[data-state='done'] .step-badge {
+  border-color: color-mix(in srgb, var(--l-sealed) 45%, transparent);
+  background: color-mix(in srgb, var(--l-sealed) 12%, var(--l-inset));
+  color: var(--l-sealed);
+}
+
+.app-dark .step[data-state='current'] {
+  background: color-mix(in srgb, var(--signal) 4%, var(--l-raised));
+  box-shadow: inset 2px 0 0 var(--signal);
+}
+
+@media (min-width: 1024px) {
+  .app-dark .product-item:hover {
+    background: color-mix(in srgb, var(--l-text) 5%, transparent);
+  }
+
+  .app-dark .product-item[aria-current='true'] {
+    background: var(--l-raised-2);
+    box-shadow: 0 0 0 1px var(--l-line-strong);
+  }
+}
+
+.app-dark .clip-band[data-state='holding'] {
+  background: color-mix(in srgb, var(--signal) 8%, var(--l-inset));
+}
+
+.app-dark .clip-band[data-state='clear-pending'] {
+  background: var(--l-exposed-well);
+}
+
+.app-dark .dashed-row {
+  border-color: var(--l-line-strong);
+  border-radius: 10px;
+  background: var(--l-inset);
 }
 
 .expiry-bar > span {
