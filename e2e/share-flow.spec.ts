@@ -1,8 +1,11 @@
 import { execFileSync } from 'node:child_process';
-import { createHash, randomBytes } from 'node:crypto';
+import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
-import { asVk, sodiumReady } from '../services/crypto/src/index';
-import { buildShare } from '../services/sharing/src/index';
+import { seal, sealString } from '../services/crypto/src/aead';
+import { fromB64url, toB64url, utf8 } from '../services/crypto/src/encoding';
+import { deriveShareWrapKey } from '../services/crypto/src/share';
+import { sodiumReady } from '../services/crypto/src/sodium';
+import { AAD, asLk, asSdek, asVk, type EnvelopeV1 } from '../services/crypto/src/types';
 import {
   LIVE_VAULT,
   LIVE_VAULT_REASON,
@@ -10,6 +13,60 @@ import {
   signUpAndOpenVault,
   storeSecret,
 } from './helpers/vault';
+
+async function envelopeToBytes(envelope: EnvelopeV1): Promise<Uint8Array> {
+  const nonce = await fromB64url(envelope.n);
+  const ct = await fromB64url(envelope.ct);
+  const out = new Uint8Array(nonce.byteLength + ct.byteLength);
+  out.set(nonce, 0);
+  out.set(ct, nonce.byteLength);
+  return out;
+}
+
+async function buildTestShare(input: {
+  keyName: string;
+  secretValue: string;
+  secretId: string;
+  recipientEmail: string;
+}) {
+  const shareId = randomUUID();
+  const sdek = asSdek(Uint8Array.from(randomBytes(32)));
+  const lk = asLk(Uint8Array.from(randomBytes(32)));
+  const token = Uint8Array.from(randomBytes(32));
+  const ownerVaultKey = asVk(Uint8Array.from(randomBytes(32)));
+  const normalizedEmail = input.recipientEmail.trim().toLowerCase();
+
+  const payload = await seal(
+    sdek,
+    utf8(JSON.stringify([{ keyName: input.keyName, value: input.secretValue }])),
+    AAD.share(shareId),
+  );
+  const wrapKey = await deriveShareWrapKey(lk);
+  const wrappedSdek = await envelopeToBytes(await seal(wrapKey, sdek, AAD.shareWrap(shareId)));
+  const recipient = await sealString(ownerVaultKey, normalizedEmail, AAD.shareRecipient(shareId));
+
+  const tokenHash = await toB64url(Uint8Array.from(createHash('sha256').update(token).digest()));
+  const tokenPath = await toB64url(token);
+  const linkKey = await toB64url(lk);
+
+  return {
+    request: {
+      shareId,
+      tokenHash,
+      payload,
+      wrappedSdek: await toB64url(wrappedSdek),
+      passphraseSalt: null,
+      recipientEmail: normalizedEmail,
+      recipientCiphertext: await toB64url(await envelopeToBytes(recipient)),
+      secretIds: [input.secretId],
+      expiresInHours: 24,
+      maxViews: 3,
+    },
+    urlPath: `/s/${tokenPath}`,
+    fragment: `k=${linkKey}`,
+    rawLk: linkKey,
+  };
+}
 
 test.beforeEach(() => {
   test.skip(!LIVE_VAULT, LIVE_VAULT_REASON);
@@ -61,22 +118,17 @@ test('full recipient flow: missing #k= stays local, #k= never leaks, OTP decrypt
   const secretId = String(secretRows[0]!.id);
 
   await sodiumReady();
-  const built = await buildShare({
-    items: [{ keyName, value: secretValue }],
-    secretIds: [secretId],
+  const built = await buildTestShare({
+    keyName,
+    secretValue,
+    secretId,
     recipientEmail: recipientAddress,
-    ownerVaultKey: asVk(Uint8Array.from(randomBytes(32))),
-    expiresInHours: 24,
-    maxViews: 3,
   });
 
   const createRes = await page.request.post('/api/shares', { data: built.request });
   expect(createRes.status()).toBe(201);
 
-  const shareUrl = built.url('');
-  const urlPath = shareUrl.split('#')[0]!;
-  const fragment = shareUrl.split('#')[1]!;
-  const rawLk = new URLSearchParams(fragment).get('k')!;
+  const { urlPath, fragment, rawLk } = built;
 
   const recipientPage = await context.newPage();
   const leakedRequests: string[] = [];
@@ -97,6 +149,7 @@ test('full recipient flow: missing #k= stays local, #k= never leaks, OTP decrypt
   expect(serverApiCallsDuringMissing).toEqual([]);
 
   // Open with #k= fragment -> wrong and valid email produce identical 202 confirmation
+  await recipientPage.goto('about:blank');
   await recipientPage.goto(`${urlPath}#${fragment}`);
   await expect(recipientPage.getByLabel('Recipient email')).toBeVisible();
   await recipientPage.getByLabel('Recipient email').fill(recipientAddress);

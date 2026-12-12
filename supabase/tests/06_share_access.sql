@@ -35,7 +35,7 @@ BEGIN
 END;
 $$;
 
-SELECT plan(17);
+SELECT plan(18);
 
 SELECT pg_temp.mint_user('10000000-0000-4000-8000-000000000001', 'owner@example.com');
 SELECT pg_temp.mint_user('20000000-0000-4000-8000-000000000002', 'other@example.com');
