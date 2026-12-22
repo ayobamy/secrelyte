@@ -9,6 +9,8 @@ describe('isStrictPath', () => {
     expect(isStrictPath('/shares/new')).toBe(true);
     expect(isStrictPath('/requests')).toBe(true);
     expect(isStrictPath('/requests/new')).toBe(true);
+    expect(isStrictPath('/engagements')).toBe(true);
+    expect(isStrictPath('/engagements/abc')).toBe(true);
     expect(isStrictPath('/audit')).toBe(true);
     expect(isStrictPath('/audit/export')).toBe(true);
     expect(isStrictPath('/account')).toBe(true);

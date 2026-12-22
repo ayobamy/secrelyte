@@ -15,6 +15,7 @@ type SiteHeaderProps = {
     | 'share'
     | 'shares'
     | 'requests'
+    | 'engagements'
     | 'audit'
     | 'account'
     | 'security'
@@ -107,6 +108,15 @@ function AppNav({ current }: { current?: SiteHeaderProps['current'] }) {
         className={navClass(current === 'requests')}
       >
         Requests
+      </Link>
+      <Link
+        prefetch
+        href="/engagements"
+        aria-current={current === 'engagements' ? 'page' : undefined}
+        className={navClass(current === 'engagements')}
+      >
+        <span className="sm:hidden">Clients</span>
+        <span className="hidden sm:inline">Engagements</span>
       </Link>
       <Link
         prefetch
