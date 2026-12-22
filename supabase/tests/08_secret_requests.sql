@@ -14,6 +14,8 @@ CREATE TEMP TABLE req_ctx (
   token_hash bytea
 );
 
+GRANT SELECT ON pg_temp.req_ctx TO authenticated, service_role;
+
 INSERT INTO req_ctx VALUES (
   gen_random_uuid(),
   gen_random_uuid(),
@@ -28,7 +30,7 @@ UNION ALL
 SELECT user_b, 'req-b@example.test', 'authenticated', 'authenticated', '', now(), '{}'::jsonb, '{}'::jsonb FROM req_ctx;
 
 INSERT INTO public.products (id, user_id, name, environment, wrapped_dek)
-SELECT product_a, user_a, 'Acme Corp', 'prod', decode(repeat('11', 64), 'hex') FROM req_ctx;
+SELECT product_a, user_a, 'Acme Corp', 'production', decode(repeat('11', 64), 'hex') FROM req_ctx;
 
 -- 1. Table has RLS + FORCE RLS enabled
 SELECT ok(

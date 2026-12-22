@@ -130,7 +130,7 @@ BEGIN
     SELECT r.id,
            r.product_id,
            p.name,
-           p.environment,
+           p.environment::text,
            r.key_name,
            r.client_ciphertext,
            r.sealed_value,
