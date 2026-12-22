@@ -25,7 +25,7 @@ test('share route uses no-referrer to protect a fragment key', async ({ request 
 // with ERR_BLOCKED_BY_RESPONSE until next.config.ts added these headers.
 test('static chunks assert COEP whenever a strict route requires it', async ({ request }) => {
   // Playwright always serves a production build (`pnpm start`), so COEP must be there.
-  for (const path of ['/signup', '/login', '/vault', '/audit']) {
+  for (const path of ['/signup', '/login', '/vault', '/shares', '/audit', '/account']) {
     const res = await request.get(path);
     expect(res.headers()['cross-origin-embedder-policy'], path).toBe('require-corp');
   }

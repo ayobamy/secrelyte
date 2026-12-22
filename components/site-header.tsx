@@ -10,7 +10,7 @@ type SiteHeaderProps = {
    * sign-in screens, which have one job, so the nav shrinks to the other sign-in route.
    */
   variant?: 'marketing' | 'app' | 'auth';
-  current?: 'vault' | 'share' | 'audit' | 'security' | 'pricing' | 'legal';
+  current?: 'vault' | 'share' | 'shares' | 'audit' | 'account' | 'security' | 'pricing' | 'legal';
   /** The auth variant's single link: Unlock on signup, Create a vault on login. */
   authLink?: { href: '/login' | '/signup'; label: string };
   /** Keeps the header in view while the page scrolls. */
@@ -32,8 +32,8 @@ const ease = 'duration-200 ease-[cubic-bezier(0.32,0.72,0,1)]';
 
 function navClass(active: boolean) {
   return active
-    ? 'rounded-[8px] border border-line-strong bg-l-raised-2 px-3 py-1.5 font-medium text-ink no-underline'
-    : `rounded-[8px] px-3 py-1.5 text-muted no-underline transition-colors ${ease} hover:text-ink`;
+    ? 'rounded-[8px] border border-line-strong bg-l-raised-2 px-1.5 py-1.5 font-medium whitespace-nowrap text-ink no-underline sm:px-3'
+    : `rounded-[8px] px-1.5 py-1.5 whitespace-nowrap text-muted no-underline transition-colors ${ease} hover:text-ink sm:px-3`;
 }
 
 function MarketingNav() {
@@ -71,7 +71,10 @@ function MarketingNav() {
 
 function AppNav({ current }: { current?: SiteHeaderProps['current'] }) {
   return (
-    <nav aria-label="Primary" className="flex items-center gap-1 text-sm">
+    <nav
+      aria-label="Primary"
+      className="flex min-w-0 items-center gap-0.5 overflow-x-auto text-[12px] sm:gap-1 sm:text-sm"
+    >
       <Link
         prefetch
         href="/vault"
@@ -82,11 +85,11 @@ function AppNav({ current }: { current?: SiteHeaderProps['current'] }) {
       </Link>
       <Link
         prefetch
-        href="/s/preview"
-        aria-current={current === 'share' ? 'page' : undefined}
-        className={navClass(current === 'share')}
+        href="/shares"
+        aria-current={current === 'shares' || current === 'share' ? 'page' : undefined}
+        className={navClass(current === 'shares' || current === 'share')}
       >
-        Share
+        Shares
       </Link>
       <Link
         prefetch
@@ -95,6 +98,14 @@ function AppNav({ current }: { current?: SiteHeaderProps['current'] }) {
         className={navClass(current === 'audit')}
       >
         Audit
+      </Link>
+      <Link
+        prefetch
+        href="/account"
+        aria-current={current === 'account' ? 'page' : undefined}
+        className={navClass(current === 'account')}
+      >
+        Account
       </Link>
     </nav>
   );
@@ -251,7 +262,7 @@ export function SiteHeader({
           </Link>
         )}
         {bare ? null : (
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <HeaderNav variant={variant} current={current} authLink={authLink} />
             {action ? (
               <>
