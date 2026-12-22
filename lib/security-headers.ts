@@ -11,11 +11,14 @@ export function isStrictPath(pathname: string): boolean {
     pathname.startsWith('/vault/') ||
     pathname === '/shares' ||
     pathname.startsWith('/shares/') ||
+    pathname === '/requests' ||
+    pathname.startsWith('/requests/') ||
     pathname === '/audit' ||
     pathname.startsWith('/audit/') ||
     pathname === '/account' ||
     pathname.startsWith('/account/') ||
     pathname.startsWith('/s/') ||
+    pathname.startsWith('/r/') ||
     pathname === '/login' ||
     pathname === '/signup'
   );

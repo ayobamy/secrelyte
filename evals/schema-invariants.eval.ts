@@ -30,6 +30,7 @@ describe('schema invariants eval', () => {
       '0015_create_share.sql',
       '0016_share_access_and_revoke.sql',
       '0017_audit_append_and_verify.sql',
+      '0018_secret_requests.sql',
     ]);
   });
 
@@ -68,6 +69,12 @@ describe('schema invariants eval', () => {
         'verify_share_otp',
         'append_audit_event',
         'list_own_audit_chain',
+        'create_secret_request',
+        'list_own_secret_requests',
+        'resolve_secret_request_by_token_hash',
+        'submit_secret_request',
+        'accept_secret_request',
+        'revoke_secret_request',
       ]),
     );
     expect(sql).toContain("SECURITY DEFINER\nSET search_path = ''");
@@ -157,5 +164,25 @@ describe('schema invariants eval', () => {
       .join('\n');
     expect(statements).not.toMatch(/\bGRANT\b/i);
     expect(rollback).toContain('DROP FUNCTION IF EXISTS public.append_audit_event');
+  });
+
+  it('locks secret_requests behind SECURITY DEFINER RPCs and avoids GRANT in 0018 rollback', () => {
+    const sql = read('0018_secret_requests.sql');
+    expect(sql).toContain('REVOKE ALL ON public.secret_requests FROM PUBLIC, anon, authenticated;');
+    expect(sql).toContain(
+      'GRANT EXECUTE ON FUNCTION public.submit_secret_request(bytea, bytea) TO service_role;',
+    );
+    expect(sql).toContain(
+      'GRANT EXECUTE ON FUNCTION public.create_secret_request(uuid, uuid, bytea, text, bytea, bytea, int) TO authenticated;',
+    );
+    expect(sql).toContain('pg_advisory_xact_lock');
+
+    const rollback = readFileSync('supabase/rollbacks/0018_rollback.sql', 'utf8');
+    const statements = rollback
+      .split('\n')
+      .filter((line) => !line.trim().startsWith('--'))
+      .join('\n');
+    expect(statements).not.toMatch(/\bGRANT\b/i);
+    expect(rollback).toContain('DROP TABLE IF EXISTS public.secret_requests');
   });
 });

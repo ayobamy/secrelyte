@@ -10,7 +10,16 @@ type SiteHeaderProps = {
    * sign-in screens, which have one job, so the nav shrinks to the other sign-in route.
    */
   variant?: 'marketing' | 'app' | 'auth';
-  current?: 'vault' | 'share' | 'shares' | 'audit' | 'account' | 'security' | 'pricing' | 'legal';
+  current?:
+    | 'vault'
+    | 'share'
+    | 'shares'
+    | 'requests'
+    | 'audit'
+    | 'account'
+    | 'security'
+    | 'pricing'
+    | 'legal';
   /** The auth variant's single link: Unlock on signup, Create a vault on login. */
   authLink?: { href: '/login' | '/signup'; label: string };
   /** Keeps the header in view while the page scrolls. */
@@ -90,6 +99,14 @@ function AppNav({ current }: { current?: SiteHeaderProps['current'] }) {
         className={navClass(current === 'shares' || current === 'share')}
       >
         Shares
+      </Link>
+      <Link
+        prefetch
+        href="/requests"
+        aria-current={current === 'requests' ? 'page' : undefined}
+        className={navClass(current === 'requests')}
+      >
+        Requests
       </Link>
       <Link
         prefetch
@@ -233,7 +250,15 @@ export function SiteHeader({
   const brand = (
     <>
       <Mark size={22} />
-      <span className="text-[1rem] font-semibold tracking-tight">Secrelyte</span>
+      <span
+        className={
+          variant === 'app'
+            ? 'hidden text-[1rem] font-semibold tracking-tight sm:inline'
+            : 'text-[1rem] font-semibold tracking-tight'
+        }
+      >
+        Secrelyte
+      </span>
     </>
   );
   if (variant === 'marketing' && !solid) {

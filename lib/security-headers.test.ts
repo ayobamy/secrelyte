@@ -7,11 +7,14 @@ describe('isStrictPath', () => {
     expect(isStrictPath('/vault/p/abc')).toBe(true);
     expect(isStrictPath('/shares')).toBe(true);
     expect(isStrictPath('/shares/new')).toBe(true);
+    expect(isStrictPath('/requests')).toBe(true);
+    expect(isStrictPath('/requests/new')).toBe(true);
     expect(isStrictPath('/audit')).toBe(true);
     expect(isStrictPath('/audit/export')).toBe(true);
     expect(isStrictPath('/account')).toBe(true);
     expect(isStrictPath('/account/sessions')).toBe(true);
     expect(isStrictPath('/s/token')).toBe(true);
+    expect(isStrictPath('/r/token')).toBe(true);
     expect(isStrictPath('/login')).toBe(true);
     expect(isStrictPath('/signup')).toBe(true);
     expect(isStrictPath('/')).toBe(false);

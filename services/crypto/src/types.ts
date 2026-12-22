@@ -114,4 +114,6 @@ export const AAD = {
   shareWrap: (shareId: string) => `share:wrap|${shareId}`,
   // The recipient address, sealed under the owner's vault key so only the owner can show it.
   shareRecipient: (shareId: string) => `share:recipient|${shareId}`,
+  // The client email on a secret request, sealed under the owner's vault key.
+  requestClient: (requestId: string) => `request:client|${requestId}`,
 } as const;
