@@ -32,6 +32,7 @@ describe('schema invariants eval', () => {
       '0017_audit_append_and_verify.sql',
       '0018_secret_requests.sql',
       '0019_engagements.sql',
+      '0020_user_plans.sql',
     ]);
   });
 
@@ -81,6 +82,8 @@ describe('schema invariants eval', () => {
         'list_own_engagements',
         'end_engagement',
         'mark_engagement_item_rotated',
+        'get_own_plan_usage',
+        'set_user_plan_from_webhook',
       ]),
     );
     expect(sql).toContain("SECURITY DEFINER\nSET search_path = ''");
@@ -209,5 +212,21 @@ describe('schema invariants eval', () => {
       .join('\n');
     expect(statements).not.toMatch(/\bGRANT\b/i);
     expect(rollback).toContain('DROP TABLE IF EXISTS public.engagements');
+  });
+
+  it('locks user_plans behind service_role webhook RPC and avoids GRANT in 0020 rollback', () => {
+    const sql = read('0020_user_plans.sql');
+    expect(sql).toContain('REVOKE ALL ON public.user_plans FROM PUBLIC, anon, authenticated;');
+    expect(sql).toContain(
+      'GRANT EXECUTE ON FUNCTION public.set_user_plan_from_webhook(uuid, text, text, text, text, text, text, timestamptz, boolean) TO service_role;',
+    );
+
+    const rollback = readFileSync('supabase/rollbacks/0020_rollback.sql', 'utf8');
+    const statements = rollback
+      .split('\n')
+      .filter((line) => !line.trim().startsWith('--'))
+      .join('\n');
+    expect(statements).not.toMatch(/\bGRANT\b/i);
+    expect(rollback).toContain('DROP TABLE IF EXISTS public.user_plans');
   });
 });

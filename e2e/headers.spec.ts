@@ -34,6 +34,7 @@ test('static chunks assert COEP whenever a strict route requires it', async ({ r
     '/engagements',
     '/audit',
     '/account',
+    '/billing',
     '/r/example-token',
   ]) {
     const res = await request.get(path);

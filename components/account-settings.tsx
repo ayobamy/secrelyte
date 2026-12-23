@@ -189,11 +189,20 @@ export function AccountSettings() {
           </div>
         ) : (
           <div className="space-y-6">
-            <header>
-              <h1 className="font-display text-[1.5rem] font-semibold tracking-[-0.025em] text-ink sm:text-[2rem]">
-                Account settings
-              </h1>
-              <p className="mt-1 font-jmono text-[13px] text-muted">{state.email}</p>
+            <header className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+              <div>
+                <h1 className="font-display text-[1.5rem] font-semibold tracking-[-0.025em] text-ink sm:text-[2rem]">
+                  Account settings
+                </h1>
+                <p className="mt-1 font-jmono text-[13px] text-muted">{state.email}</p>
+              </div>
+              <Link
+                prefetch
+                href="/billing"
+                className={`${SMALL_QUIET} h-9 self-start px-4 whitespace-nowrap no-underline sm:self-auto`}
+              >
+                Billing &amp; plan
+              </Link>
             </header>
 
             <div

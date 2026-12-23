@@ -15,6 +15,8 @@ describe('isStrictPath', () => {
     expect(isStrictPath('/audit/export')).toBe(true);
     expect(isStrictPath('/account')).toBe(true);
     expect(isStrictPath('/account/sessions')).toBe(true);
+    expect(isStrictPath('/billing')).toBe(true);
+    expect(isStrictPath('/billing/invoices')).toBe(true);
     expect(isStrictPath('/s/token')).toBe(true);
     expect(isStrictPath('/r/token')).toBe(true);
     expect(isStrictPath('/login')).toBe(true);
