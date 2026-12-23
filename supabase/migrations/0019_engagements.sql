@@ -103,7 +103,7 @@ BEGIN
   IF p_item_type = 'share' THEN
     IF NOT EXISTS (
       SELECT 1 FROM public.shared_links
-       WHERE id = p_item_id AND user_id = v_uid
+       WHERE id = p_item_id AND owner_id = v_uid
     ) THEN
       RAISE EXCEPTION 'NOT_FOUND' USING ERRCODE = 'P0001';
     END IF;
@@ -251,7 +251,7 @@ BEGIN
        SET revoked_at = v_now
       FROM target_shares t
      WHERE s.id = t.item_id
-       AND s.user_id = v_uid
+       AND s.owner_id = v_uid
        AND s.revoked_at IS NULL
     RETURNING s.id
   )
