@@ -16,6 +16,7 @@ type SiteHeaderProps = {
     | 'shares'
     | 'requests'
     | 'engagements'
+    | 'agents'
     | 'leak-guard'
     | 'audit'
     | 'account'
@@ -43,8 +44,8 @@ const ease = 'duration-200 ease-[cubic-bezier(0.32,0.72,0,1)]';
 
 function navClass(active: boolean) {
   return active
-    ? 'rounded-[8px] border border-line-strong bg-l-raised-2 px-1 py-1 font-medium whitespace-nowrap text-ink no-underline sm:px-3 sm:py-1.5'
-    : `rounded-[8px] px-1 py-1 whitespace-nowrap text-muted no-underline transition-colors ${ease} hover:text-ink sm:px-3 sm:py-1.5`;
+    ? 'inline-flex items-center justify-center rounded-[8px] border border-line-strong bg-l-raised-2 px-2 py-1.5 font-medium whitespace-nowrap text-ink no-underline lg:px-3'
+    : `inline-flex items-center justify-center rounded-[8px] px-2 py-1.5 whitespace-nowrap text-muted no-underline transition-colors ${ease} hover:text-ink lg:px-3`;
 }
 
 function MarketingNav() {
@@ -80,11 +81,21 @@ function MarketingNav() {
   );
 }
 
-function AppNav({ current }: { current?: SiteHeaderProps['current'] }) {
+function AppNav({
+  current,
+  mobile = false,
+}: {
+  current?: SiteHeaderProps['current'];
+  mobile?: boolean;
+}) {
   return (
     <nav
-      aria-label="Primary"
-      className="flex min-w-0 items-center gap-0.5 overflow-x-auto text-[11px] sm:gap-1 sm:text-sm"
+      aria-label={mobile ? 'Mobile primary' : 'Primary'}
+      className={
+        mobile
+          ? 'grid grid-cols-4 gap-1 text-[12px]'
+          : 'hidden min-w-0 items-center gap-1 text-sm lg:flex'
+      }
     >
       <Link
         prefetch
@@ -108,8 +119,7 @@ function AppNav({ current }: { current?: SiteHeaderProps['current'] }) {
         aria-current={current === 'requests' ? 'page' : undefined}
         className={navClass(current === 'requests')}
       >
-        <span className="sm:hidden">Req</span>
-        <span className="hidden sm:inline">Requests</span>
+        Requests
       </Link>
       <Link
         prefetch
@@ -117,8 +127,16 @@ function AppNav({ current }: { current?: SiteHeaderProps['current'] }) {
         aria-current={current === 'engagements' ? 'page' : undefined}
         className={navClass(current === 'engagements')}
       >
-        <span className="sm:hidden">Clients</span>
-        <span className="hidden sm:inline">Engagements</span>
+        <span className="lg:hidden">Clients</span>
+        <span className="hidden lg:inline">Engagements</span>
+      </Link>
+      <Link
+        prefetch
+        href="/agents"
+        aria-current={current === 'agents' ? 'page' : undefined}
+        className={navClass(current === 'agents')}
+      >
+        Agents
       </Link>
       <Link
         prefetch
@@ -126,8 +144,8 @@ function AppNav({ current }: { current?: SiteHeaderProps['current'] }) {
         aria-current={current === 'leak-guard' ? 'page' : undefined}
         className={navClass(current === 'leak-guard')}
       >
-        <span className="sm:hidden">Guard</span>
-        <span className="hidden sm:inline">Leak guard</span>
+        <span className="lg:hidden">Guard</span>
+        <span className="hidden lg:inline">Leak guard</span>
       </Link>
       <Link
         prefetch
@@ -143,8 +161,7 @@ function AppNav({ current }: { current?: SiteHeaderProps['current'] }) {
         aria-current={current === 'account' ? 'page' : undefined}
         className={navClass(current === 'account')}
       >
-        <span className="sm:hidden">Acct</span>
-        <span className="hidden sm:inline">Account</span>
+        Account
       </Link>
     </nav>
   );
@@ -272,15 +289,7 @@ export function SiteHeader({
   const brand = (
     <>
       <Mark size={22} />
-      <span
-        className={
-          variant === 'app'
-            ? 'hidden text-[1rem] font-semibold tracking-tight sm:inline'
-            : 'text-[1rem] font-semibold tracking-tight'
-        }
-      >
-        Secrelyte
-      </span>
+      <span className="text-[1rem] font-semibold tracking-tight">Secrelyte</span>
     </>
   );
   if (variant === 'marketing' && !solid) {
@@ -313,13 +322,18 @@ export function SiteHeader({
             <HeaderNav variant={variant} current={current} authLink={authLink} />
             {action ? (
               <>
-                <span aria-hidden className="h-4 w-px bg-line" />
+                <span aria-hidden className="hidden h-4 w-px bg-line lg:block" />
                 {action}
               </>
             ) : null}
           </div>
         )}
       </div>
+      {variant === 'app' && !bare ? (
+        <div className="border-t border-line/60 px-3 py-2 lg:hidden">
+          <AppNav current={current} mobile />
+        </div>
+      ) : null}
     </header>
   );
 }

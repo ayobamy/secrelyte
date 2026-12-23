@@ -15,6 +15,8 @@ export function isStrictPath(pathname: string): boolean {
     pathname.startsWith('/requests/') ||
     pathname === '/engagements' ||
     pathname.startsWith('/engagements/') ||
+    pathname === '/agents' ||
+    pathname.startsWith('/agents/') ||
     pathname === '/leak-guard' ||
     pathname.startsWith('/leak-guard/') ||
     pathname === '/audit' ||

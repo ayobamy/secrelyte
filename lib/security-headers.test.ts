@@ -11,6 +11,8 @@ describe('isStrictPath', () => {
     expect(isStrictPath('/requests/new')).toBe(true);
     expect(isStrictPath('/engagements')).toBe(true);
     expect(isStrictPath('/engagements/abc')).toBe(true);
+    expect(isStrictPath('/agents')).toBe(true);
+    expect(isStrictPath('/agents/abc')).toBe(true);
     expect(isStrictPath('/leak-guard')).toBe(true);
     expect(isStrictPath('/leak-guard/events')).toBe(true);
     expect(isStrictPath('/audit')).toBe(true);

@@ -34,6 +34,7 @@ describe('schema invariants eval', () => {
       '0019_engagements.sql',
       '0020_user_plans.sql',
       '0021_leak_guard.sql',
+      '0022_agent_grants.sql',
     ]);
   });
 
@@ -89,6 +90,12 @@ describe('schema invariants eval', () => {
         'list_own_guard_projects',
         'record_guard_event',
         'list_own_guard_events',
+        'create_agent_grant',
+        'list_own_agent_grants',
+        'approve_agent_grant',
+        'deny_agent_grant',
+        'revoke_agent_grant',
+        'revoke_all_active_agent_grants',
       ]),
     );
     expect(sql).toContain("SECURITY DEFINER\nSET search_path = ''");
