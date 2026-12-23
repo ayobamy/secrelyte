@@ -41,6 +41,17 @@ Secrelyte uses an open-core model:
 
 See [CONTRIBUTING.md](./CONTRIBUTING.md) for DCO and contributor license terms.
 
+## Self-Hosting (Docker)
+
+Run a pure AGPL-3.0 community build with Docker Compose and Supabase (community-supported):
+
+```bash
+cp .env.example .env.local
+docker compose --env-file .env.local up -d --build
+```
+
+Full setup steps and environment requirements live in [SELF_HOSTING.md](./SELF_HOSTING.md).
+
 ## Trademark
 
 The source code in this repository is open-core as described above, but the **Secrelyte** name,
