@@ -32,6 +32,7 @@ test('static chunks assert COEP whenever a strict route requires it', async ({ r
     '/shares',
     '/requests',
     '/engagements',
+    '/leak-guard',
     '/audit',
     '/account',
     '/billing',

@@ -30,6 +30,8 @@ export const AUDIT_EVENT_TYPES = [
   'engagement.created',
   'engagement.ended',
   'engagement.item_rotated',
+  'guard.project_synced',
+  'guard.leak_blocked',
   'agent.tool_proposed',
   'agent.tool_confirmed',
   'agent.tool_rejected',

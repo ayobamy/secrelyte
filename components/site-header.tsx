@@ -16,6 +16,7 @@ type SiteHeaderProps = {
     | 'shares'
     | 'requests'
     | 'engagements'
+    | 'leak-guard'
     | 'audit'
     | 'account'
     | 'security'
@@ -42,8 +43,8 @@ const ease = 'duration-200 ease-[cubic-bezier(0.32,0.72,0,1)]';
 
 function navClass(active: boolean) {
   return active
-    ? 'rounded-[8px] border border-line-strong bg-l-raised-2 px-1.5 py-1.5 font-medium whitespace-nowrap text-ink no-underline sm:px-3'
-    : `rounded-[8px] px-1.5 py-1.5 whitespace-nowrap text-muted no-underline transition-colors ${ease} hover:text-ink sm:px-3`;
+    ? 'rounded-[8px] border border-line-strong bg-l-raised-2 px-1 py-1 font-medium whitespace-nowrap text-ink no-underline sm:px-3 sm:py-1.5'
+    : `rounded-[8px] px-1 py-1 whitespace-nowrap text-muted no-underline transition-colors ${ease} hover:text-ink sm:px-3 sm:py-1.5`;
 }
 
 function MarketingNav() {
@@ -83,7 +84,7 @@ function AppNav({ current }: { current?: SiteHeaderProps['current'] }) {
   return (
     <nav
       aria-label="Primary"
-      className="flex min-w-0 items-center gap-0.5 overflow-x-auto text-[12px] sm:gap-1 sm:text-sm"
+      className="flex min-w-0 items-center gap-0.5 overflow-x-auto text-[11px] sm:gap-1 sm:text-sm"
     >
       <Link
         prefetch
@@ -107,7 +108,8 @@ function AppNav({ current }: { current?: SiteHeaderProps['current'] }) {
         aria-current={current === 'requests' ? 'page' : undefined}
         className={navClass(current === 'requests')}
       >
-        Requests
+        <span className="sm:hidden">Req</span>
+        <span className="hidden sm:inline">Requests</span>
       </Link>
       <Link
         prefetch
@@ -117,6 +119,15 @@ function AppNav({ current }: { current?: SiteHeaderProps['current'] }) {
       >
         <span className="sm:hidden">Clients</span>
         <span className="hidden sm:inline">Engagements</span>
+      </Link>
+      <Link
+        prefetch
+        href="/leak-guard"
+        aria-current={current === 'leak-guard' ? 'page' : undefined}
+        className={navClass(current === 'leak-guard')}
+      >
+        <span className="sm:hidden">Guard</span>
+        <span className="hidden sm:inline">Leak guard</span>
       </Link>
       <Link
         prefetch
@@ -132,7 +143,8 @@ function AppNav({ current }: { current?: SiteHeaderProps['current'] }) {
         aria-current={current === 'account' ? 'page' : undefined}
         className={navClass(current === 'account')}
       >
-        Account
+        <span className="sm:hidden">Acct</span>
+        <span className="hidden sm:inline">Account</span>
       </Link>
     </nav>
   );

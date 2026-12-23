@@ -33,6 +33,7 @@ describe('schema invariants eval', () => {
       '0018_secret_requests.sql',
       '0019_engagements.sql',
       '0020_user_plans.sql',
+      '0021_leak_guard.sql',
     ]);
   });
 
@@ -84,6 +85,10 @@ describe('schema invariants eval', () => {
         'mark_engagement_item_rotated',
         'get_own_plan_usage',
         'set_user_plan_from_webhook',
+        'upsert_guard_project',
+        'list_own_guard_projects',
+        'record_guard_event',
+        'list_own_guard_events',
       ]),
     );
     expect(sql).toContain("SECURITY DEFINER\nSET search_path = ''");
