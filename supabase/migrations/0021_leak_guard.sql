@@ -65,9 +65,10 @@ BEGIN
 
   PERFORM pg_advisory_xact_lock(hashtext('guard_projects:' || v_uid::text));
 
-  SELECT COALESCE(up.plan, 'free') INTO v_plan
+  SELECT up.plan INTO v_plan
     FROM public.user_plans up
    WHERE up.user_id = v_uid;
+  v_plan := COALESCE(v_plan, 'free');
 
   SELECT EXISTS (
     SELECT 1 FROM public.guard_projects gp
