@@ -28,6 +28,11 @@ const eslintConfig = defineConfig([
               group: ['@/services/*/src/*', '@/services/*/src'],
               message: 'Import through the service index or via contracts/.',
             },
+            {
+              group: ['@/ee/*', '@/ee', '../ee/*', '../../ee/*'],
+              message:
+                'Core code must not statically import from ee/. Use lib/ee.ts so AGPL core builds without ee/.',
+            },
           ],
         },
       ],
@@ -43,6 +48,11 @@ const eslintConfig = defineConfig([
             {
               group: ['@/services/*/src/*', '@/services/*/src'],
               message: 'Import through the service index or via contracts/.',
+            },
+            {
+              group: ['@/ee/*', '@/ee', '../ee/*', '../../ee/*'],
+              message:
+                'Core code must not statically import from ee/. Use lib/ee.ts so AGPL core builds without ee/.',
             },
           ],
         },

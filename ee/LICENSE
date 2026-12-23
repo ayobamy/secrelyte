@@ -1,0 +1,25 @@
+Secrelyte Commercial Enterprise License (EE)
+Copyright (c) 2026 Secrelyte. All rights reserved.
+
+This license governs all files inside the `ee/` directory of this repository.
+Files outside the `ee/` directory are licensed separately under the GNU Affero
+General Public License v3.0 (AGPL-3.0-only); see the root `LICENSE` file.
+
+1. Source-Visible Inspection and Evaluation
+   You may read, copy, and inspect the source code in `ee/` solely for:
+   (a) security auditing and cryptographic verification;
+   (b) non-production local development and testing; or
+   (c) contributing patches back to Secrelyte under `CONTRIBUTING.md`.
+
+2. Commercial and Production Use
+   Any production, commercial, or hosted use of code in `ee/` requires a valid
+   commercial subscription or written enterprise license from Secrelyte.
+
+3. Community Core Independence
+   You may delete the entire `ee/` directory at any time and build, run, and
+   modify the remaining repository strictly under the terms of AGPL-3.0-only.
+
+4. No Warranty
+   THE SOFTWARE IN THIS DIRECTORY IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY
+   KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+   MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT.

@@ -1,6 +1,7 @@
 {
   "name": "secrelyte",
   "version": "0.1.0",
+  "license": "AGPL-3.0-only",
   "private": true,
   "engines": {
     "node": ">=20.9.0",
